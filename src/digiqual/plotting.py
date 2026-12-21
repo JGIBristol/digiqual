@@ -24,7 +24,8 @@ def plot_signal_model(
     threshold: float,
     local_std: Optional[np.ndarray] = None,
     poi_name: str = "Parameter of Interest",
-    ax: Optional[plt.Axes] = None
+    ax: Optional[plt.Axes] = None,
+    dist_info: Optional[Tuple[str, tuple]] = None
 ) -> plt.Axes:
     """
     Diagnostic Plot 1: Signal vs Parameter of Interest (The Physics).
@@ -39,9 +40,13 @@ def plot_signal_model(
         mean_curve (np.ndarray): The predicted mean response at ``X_eval``.
         threshold (float): The detection threshold (horizontal line).
         local_std (np.ndarray, optional): The predicted standard deviation at ``X_eval``.
-            If given, adds ±2σ (about 95%) prediction bounds. Defaults to None.
+            If given, adds 95% prediction bounds. Defaults to None.
         poi_name (str, optional): x-axis label. Defaults to "Parameter of Interest".
         ax (plt.Axes, optional): Axes to draw on. Defaults to None (a new figure is created).
+        dist_info (tuple[str, tuple], optional): ``(dist_name, dist_params)`` of the
+            standardised residual distribution (from `infer_best_distribution`). If given,
+            the bounds are ``mean + local_std * F^-1(0.025 / 0.975)``, matching the error
+            model used for the PoD; otherwise they are mean ± 1.96σ (Normal errors).
 
     Returns:
         plt.Axes: The axes drawn on (the given ``ax``, or a new one on a new figure).
@@ -72,10 +77,17 @@ def plot_signal_model(
     # 3. Plot The Threshold (Updated to round to 2 decimal places)
     ax.axhline(threshold, color='red', linestyle='--', linewidth=1.5, label=f'Threshold ({threshold:.2f} dB)')
 
-    # 4. (Optional) Plot Prediction Intervals (+/- 2 Sigma)
+    # 4. (Optional) Plot 95% Prediction Intervals from the fitted error distribution
     if local_std is not None:
-        upper = mean_curve + 2 * local_std
-        lower = mean_curve - 2 * local_std
+        z_lo, z_hi = -1.959963984540054, 1.959963984540054
+        if dist_info is not None:
+            import scipy.stats as stats
+            dist_name, dist_params = dist_info
+            q_lo, q_hi = getattr(stats, dist_name).ppf([0.025, 0.975], *dist_params)
+            if np.isfinite(q_lo) and np.isfinite(q_hi):
+                z_lo, z_hi = float(q_lo), float(q_hi)
+        upper = mean_curve + z_hi * local_std
+        lower = mean_curve + z_lo * local_std
         ax.plot(X_eval, upper, color='blue', linestyle=':', alpha=0.6)
         ax.plot(X_eval, lower, color='blue', linestyle=':', alpha=0.6)
         ax.fill_between(

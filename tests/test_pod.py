@@ -11,7 +11,9 @@ from digiqual.pod import (
     compute_pod_curve,
     fit_all_robust_mean_models,  # <-- Updated Import
     fit_variance_model,
+    build_polynomial_model,
     infer_best_distribution,
+    optimise_bandwidth,
     plot_model_selection,
     predict_local_std,
 )
@@ -119,6 +121,27 @@ def test_predict_local_std_heteroscedasticity(heteroscedastic_data):
     assert len(predicted_std) == 2
     assert np.all(predicted_std > 0)
     assert predicted_std[1] > predicted_std[0]
+
+def test_optimise_bandwidth_smooth_on_uneven_sampling():
+    """Dense sampling at small a and sparse at large a, with a smooth true sigma(a).
+
+    With the old 1 % search floor the LOO-CV picked a tiny bandwidth for this seed and
+    the envelope had 26 turning points; the variance estimate followed the data density.
+    """
+    rng = np.random.default_rng(55)
+    a = np.concatenate([rng.uniform(0, 3, 250), rng.uniform(3, 10, 50)])
+    y = 1 + 0.8 * a - 0.03 * a ** 2 + (0.3 + 0.05 * a) * rng.normal(size=a.size)
+    X = a[:, None]
+    residuals = y - build_polynomial_model(2).fit(X, y).predict(X)
+
+    bw = optimise_bandwidth(X, residuals)
+    std_range = (a.max() - a.min()) / a.std()
+    assert bw >= 0.075 * std_range - 1e-9
+
+    sigma = predict_local_std(X, residuals, np.linspace(0, 10, 200)[:, None], bw)
+    turning_points = np.sum(np.abs(np.diff(np.sign(np.diff(sigma)))) > 0)
+    assert turning_points <= 3
+
 
 # --- 3. DISTRIBUTION INFERENCE TESTS (AIC Selection) ---
 

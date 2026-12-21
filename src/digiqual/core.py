@@ -1299,7 +1299,8 @@ class SimulationStudy:
                 mean_curve=res["curves"]["mean_response"],
                 threshold=res["threshold"],
                 local_std=local_std,
-                poi_name=poi_cols[0]
+                poi_name=poi_cols[0],
+                dist_info=res.get("dist_info")
             )
         else:
             from .plotting import plot_signal_surface

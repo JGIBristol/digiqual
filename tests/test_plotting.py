@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
+import scipy.stats as stats
 
 from digiqual.plotting import plot_pod_curve, plot_pod_surface, plot_signal_model, plot_signal_surface
 
@@ -18,6 +19,26 @@ def test_plot_signal_model_no_ax():
     local_std = np.array([0.1, 0.1, 0.1])
     ax2 = plot_signal_model(X, y, X_eval, mean_curve, threshold=2.0, local_std=local_std)
     assert isinstance(ax2, plt.Axes)
+
+def test_plot_signal_model_band_uses_fitted_distribution():
+    X_eval = np.linspace(0, 1, 5)
+    mean_curve = np.zeros(5)
+    local_std = np.ones(5)
+
+    def band(ax):
+        verts = ax.collections[-1].get_paths()[0].vertices[:, 1]
+        return verts.min(), verts.max()
+
+    lo, hi = band(plot_signal_model(X_eval, mean_curve, X_eval, mean_curve, 2.0, local_std=local_std))
+    assert np.isclose(lo, -1.96, atol=1e-2) and np.isclose(hi, 1.96, atol=1e-2)
+
+    # Right-skewed Gumbel: the band is asymmetric about the mean
+    dist_info = ("gumbel_r", (0.0, 1.0))
+    lo, hi = band(plot_signal_model(X_eval, mean_curve, X_eval, mean_curve, 2.0,
+                                    local_std=local_std, dist_info=dist_info))
+    assert np.isclose(lo, stats.gumbel_r.ppf(0.025)) and np.isclose(hi, stats.gumbel_r.ppf(0.975))
+    plt.close("all")
+
 
 def test_plot_pod_curve_no_ax():
     X_eval = np.array([1, 2, 3])

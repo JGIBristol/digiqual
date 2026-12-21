@@ -965,7 +965,7 @@ def plot_model_selection(
 def optimise_bandwidth(
     X: np.ndarray,
     residuals: np.ndarray,
-    min_ratio: float = 0.01,
+    min_ratio: float = 0.075,
     max_ratio: float = 0.5
 ) -> float:
     """
@@ -976,12 +976,20 @@ def optimise_bandwidth(
     of each point using a Gaussian weighted average of all *other* points, selecting
     the bandwidth that minimizes the Mean Squared Error (MSE) of these predictions.
 
+    [digiqual] The squared residuals are heavy-tailed, so with a very low search
+    floor the CV occasionally locks onto a tiny bandwidth that chases a few large
+    residuals. The variance estimate then follows the local data density rather than
+    the scatter, and the signal-plot envelope and PoD curve wobble. A floor of 7.5 %
+    of the standardised input range removes most of these cases. In simulation studies
+    (uneven sampling, smooth and locally peaked scatter) it was about as accurate as the
+    old 1 % floor; higher floors began to flatten genuine local peaks in the scatter.
+
     Args:
         X (np.ndarray): A 1D array of the original input locations (e.g., flaw sizes).
         residuals (np.ndarray): The raw residuals calculated from the mean model
             (differences between observed y and predicted mean y).
         min_ratio (float, optional): The lower bound for the optimizer's search space,
-            as a fraction of the largest range of the standardised inputs. Defaults to 0.01.
+            as a fraction of the largest range of the standardised inputs. Defaults to 0.075.
         max_ratio (float, optional): The upper bound for the optimizer's search space,
             as a fraction of the same range. Defaults to 0.5.
 
