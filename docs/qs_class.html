@@ -396,7 +396,7 @@ Note
 <h2 data-number="1" class="anchored" data-anchor-id="sec-setup"><span class="header-section-number">1</span> Setup, Generation &amp; Smart Initialization</h2>
 <p>We’ll define a simulated physics function with heteroscedastic noise and generate an initial design containing a deliberate gap between 3mm and 7mm.</p>
 <p>Notice that we no longer need to explicitly define our input columns when creating the <code>SimulationStudy</code>; the manager will automatically infer them from the data!</p>
-<div id="75fb2cda" class="cell" data-execution_count="1">
+<div id="98ddf2bc" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
@@ -450,7 +450,7 @@ Note
 <div class="cell-output cell-output-stdout">
 <pre><code>Data initialized/overwritten. Total rows: 80
 Inferred Inputs: ['Length', 'Angle', 'Roughness']
-Auto-Threshold suggestion (Median Signal): 35.44</code></pre>
+Auto-Threshold suggestion (Median Signal): 34.39</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -483,7 +483,7 @@ Warning
 <p>Because of our deliberate gap, we expect the diagnostic engine to flag the <strong>Input Coverage</strong> test as failed. The full list of tests and their default thresholds is in <a href="../docs/optimisation.html#sec-diagnostics">Sampling &amp; Diagnostics</a>.</p>
 </div>
 </div>
-<div id="441308e1" class="cell" data-execution_count="2">
+<div id="997fae40" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run the diagnostic tests</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>study.diagnose()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -513,7 +513,7 @@ Checking sample sufficiency...</code></pre>
 <td>Input Coverage</td>
 <td>Length</td>
 <td>Max Gap Ratio</td>
-<td>0.4514</td>
+<td>0.4166</td>
 <td>&lt; 0.20</td>
 <td>False</td>
 </tr>
@@ -522,7 +522,7 @@ Checking sample sufficiency...</code></pre>
 <td>Input Coverage</td>
 <td>Angle</td>
 <td>Max Gap Ratio</td>
-<td>0.0475</td>
+<td>0.0702</td>
 <td>&lt; 0.20</td>
 <td>True</td>
 </tr>
@@ -531,7 +531,7 @@ Checking sample sufficiency...</code></pre>
 <td>Input Coverage</td>
 <td>Roughness</td>
 <td>Max Gap Ratio</td>
-<td>0.0600</td>
+<td>0.0749</td>
 <td>&lt; 0.20</td>
 <td>True</td>
 </tr>
@@ -540,7 +540,7 @@ Checking sample sufficiency...</code></pre>
 <td>Model Fit (CV)</td>
 <td>Signal</td>
 <td>Mean R2 Score</td>
-<td>0.9973</td>
+<td>0.9972</td>
 <td>&gt; 0.50</td>
 <td>True</td>
 </tr>
@@ -549,7 +549,7 @@ Checking sample sufficiency...</code></pre>
 <td>Bootstrap Convergence</td>
 <td>Signal</td>
 <td>Avg CV (Rel Std Dev)</td>
-<td>0.0170</td>
+<td>0.0136</td>
 <td>&lt; 0.15</td>
 <td>True</td>
 </tr>
@@ -558,7 +558,7 @@ Checking sample sufficiency...</code></pre>
 <td>Bootstrap Convergence</td>
 <td>Signal</td>
 <td>Max CV (Rel Std Dev)</td>
-<td>0.0225</td>
+<td>0.0175</td>
 <td>&lt; 0.30</td>
 <td>True</td>
 </tr>
@@ -567,7 +567,7 @@ Checking sample sufficiency...</code></pre>
 <td>Collinearity Check</td>
 <td>Length</td>
 <td>VIF</td>
-<td>1.0100</td>
+<td>1.0012</td>
 <td>&lt; 5.00</td>
 <td>True</td>
 </tr>
@@ -576,7 +576,7 @@ Checking sample sufficiency...</code></pre>
 <td>Collinearity Check</td>
 <td>Angle</td>
 <td>VIF</td>
-<td>1.0061</td>
+<td>1.0113</td>
 <td>&lt; 5.00</td>
 <td>True</td>
 </tr>
@@ -585,7 +585,7 @@ Checking sample sufficiency...</code></pre>
 <td>Collinearity Check</td>
 <td>Roughness</td>
 <td>VIF</td>
-<td>1.0141</td>
+<td>1.0118</td>
 <td>&lt; 5.00</td>
 <td>True</td>
 </tr>
@@ -620,7 +620,7 @@ Figure&nbsp;1: Collinearity analysis matrix
 <li><strong>Generate:</strong> It outputs a dataframe of new input coordinates.</li>
 <li><strong>Execute &amp; Store:</strong> Appending the results back using <code>add_data()</code> automatically clears the mathematical caches to ensure your next analysis uses the updated physics!</li>
 </ol>
-<div id="12d884ed" class="cell" data-execution_count="4">
+<div id="1d8c88f6" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate active learning samples (20 points to fill the gap)</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>new_samples <span class="op">=</span> study.refine(n_points<span class="op">=</span><span class="dv">20</span>)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -663,7 +663,7 @@ Checking sample sufficiency...</code></pre>
 <td>Input Coverage</td>
 <td>Length</td>
 <td>Max Gap Ratio</td>
-<td>0.0730</td>
+<td>0.1004</td>
 <td>&lt; 0.20</td>
 <td>True</td>
 </tr>
@@ -672,7 +672,7 @@ Checking sample sufficiency...</code></pre>
 <td>Input Coverage</td>
 <td>Angle</td>
 <td>Max Gap Ratio</td>
-<td>0.0418</td>
+<td>0.0702</td>
 <td>&lt; 0.20</td>
 <td>True</td>
 </tr>
@@ -681,7 +681,7 @@ Checking sample sufficiency...</code></pre>
 <td>Input Coverage</td>
 <td>Roughness</td>
 <td>Max Gap Ratio</td>
-<td>0.0386</td>
+<td>0.0692</td>
 <td>&lt; 0.20</td>
 <td>True</td>
 </tr>
@@ -699,7 +699,7 @@ Checking sample sufficiency...</code></pre>
 <td>Bootstrap Convergence</td>
 <td>Signal</td>
 <td>Avg CV (Rel Std Dev)</td>
-<td>0.0158</td>
+<td>0.0121</td>
 <td>&lt; 0.15</td>
 <td>True</td>
 </tr>
@@ -708,7 +708,7 @@ Checking sample sufficiency...</code></pre>
 <td>Bootstrap Convergence</td>
 <td>Signal</td>
 <td>Max CV (Rel Std Dev)</td>
-<td>0.0197</td>
+<td>0.0160</td>
 <td>&lt; 0.30</td>
 <td>True</td>
 </tr>
@@ -717,7 +717,7 @@ Checking sample sufficiency...</code></pre>
 <td>Collinearity Check</td>
 <td>Length</td>
 <td>VIF</td>
-<td>1.0069</td>
+<td>1.0001</td>
 <td>&lt; 5.00</td>
 <td>True</td>
 </tr>
@@ -726,7 +726,7 @@ Checking sample sufficiency...</code></pre>
 <td>Collinearity Check</td>
 <td>Angle</td>
 <td>VIF</td>
-<td>1.0001</td>
+<td>1.0050</td>
 <td>&lt; 5.00</td>
 <td>True</td>
 </tr>
@@ -735,7 +735,7 @@ Checking sample sufficiency...</code></pre>
 <td>Collinearity Check</td>
 <td>Roughness</td>
 <td>VIF</td>
-<td>1.0067</td>
+<td>1.0050</td>
 <td>&lt; 5.00</td>
 <td>True</td>
 </tr>
@@ -827,12 +827,12 @@ Tip
 2. Fitting Variance Model &amp; Inferring Distribution (Cache Miss)...
    -&gt; Optimizing bandwidth via LOO-CV...
 -&gt; Calculating Total-Order Sobol Indices...
-   -&gt; Smoothing Bandwidth: 1.2699 (input std devs)
-   -&gt; Selected Distribution: weibull_max
+   -&gt; Smoothing Bandwidth: 1.2414 (input std devs)
+   -&gt; Selected Distribution: gamma
 3. Integrating PoD Curve from Scratch (Cache Miss)...
 4. Skipping Bootstrap (n_boot=0)...
 --- Analysis Complete ---
-Run 1 completed in: 2.0301 seconds
+Run 1 completed in: 2.0879 seconds
 Sobol Sensitivity Indices (Total Effect):
   Length: 100.0%
   Angle: 0.0%
@@ -842,13 +842,13 @@ Sobol Sensitivity Indices (Total Effect):
 1. Loading surrogate models from cache (Cache Hit)...
 -&gt; Selected Model: Polynomial (Degree 2)
 2. Loading Variance Model, Distribution &amp; Sobol from cache (Cache Hit)...
-   -&gt; Smoothing Bandwidth: 1.2699 (input std devs)
-   -&gt; Selected Distribution: weibull_max
+   -&gt; Smoothing Bandwidth: 1.2414 (input std devs)
+   -&gt; Selected Distribution: gamma
 3. Integrating PoD Curve from Scratch (Cache Miss)...
 4. Skipping Bootstrap (n_boot=0)...
 --- Analysis Complete ---
-Run 2 completed in: 0.0360 seconds (Near Instant!)
-PoD of a 5 mm flaw at Angle 5.0: 0.022</code></pre>
+Run 2 completed in: 0.0416 seconds (Near Instant!)
+PoD of a 5 mm flaw at Angle 5.0: 0.023</code></pre>
 </div>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualise the results of the final active slice</span></span>
@@ -915,7 +915,7 @@ Figure&nbsp;2: Reliability Analysis Results
 <li><code>results['reliability_table']</code>: Maps <code>(target_pod_percent, confidence_level)</code> tuples to their corresponding flaw sizing reliability indices (e.g., <code>a90/95</code>).</li>
 </ul>
 <p>The bootstrap below uses the same settings as Run 2, including the Normal distribution for <code>Roughness</code>. Leave out <code>nuisance_dists</code> and <code>Roughness</code> would be integrated uniformly instead, giving a different curve.</p>
-<div id="14c138f0" class="cell" data-execution_count="7">
+<div id="5213f0ee" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The PoD setup from Run 2, reused below</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>settings <span class="op">=</span> <span class="bu">dict</span>(</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    poi_col<span class="op">=</span><span class="st">"Length"</span>,</span>
@@ -946,18 +946,18 @@ Figure&nbsp;2: Reliability Analysis Results
 1. Loading surrogate models from cache (Cache Hit)...
 -&gt; Selected Model: Polynomial (Degree 2)
 2. Loading Variance Model, Distribution &amp; Sobol from cache (Cache Hit)...
-   -&gt; Smoothing Bandwidth: 1.2699 (input std devs)
-   -&gt; Selected Distribution: weibull_max
+   -&gt; Smoothing Bandwidth: 1.2414 (input std devs)
+   -&gt; Selected Distribution: gamma
 3. Loading PoD Curve from Individual Cache (Layer 3 Hit)...
 4. Running Bootstrap (100 iterations on 10 cores)...
    -&gt; [Bootstrap] Running 100 iterations on 10 worker core(s)...
    -&gt; [Bootstrap Progress] Completed 50/100 iterations (50%)...
    -&gt; [Bootstrap Progress] Completed 100/100 iterations (100%)...
-   -&gt; a90/95 Reliability Index: 5.483
+   -&gt; a90/95 Reliability Index: 5.484
 --- Analysis Complete ---
-UQ Bootstrapping completed in: 11.1756 seconds
-a90/95: 5.483 mm
-a90/90: 5.463 mm</code></pre>
+UQ Bootstrapping completed in: 10.6557 seconds
+a90/95: 5.484 mm
+a90/90: 5.476 mm</code></pre>
 </div>
 </div>
 <p>We can specify a custom <code>target_pod</code> and <code>confidence_level</code> when calling <code>visualise()</code> to draw and annotate the selected point.</p>
@@ -1031,14 +1031,14 @@ Figure&nbsp;3: Reliability Analysis Results
 1. Loading surrogate models from cache (Cache Hit)...
 -&gt; Selected Model: Polynomial (Degree 2)
 2. Loading Variance Model, Distribution &amp; Sobol from cache (Cache Hit)...
-   -&gt; Smoothing Bandwidth: 1.2699 (input std devs)
-   -&gt; Selected Distribution: weibull_max
+   -&gt; Smoothing Bandwidth: 1.2414 (input std devs)
+   -&gt; Selected Distribution: gamma
 3. Integrating PoD Curve from Scratch (Cache Miss)...
 4. Skipping Bootstrap (n_boot=0)...
 --- Analysis Complete ---
 4. Computing PoD Spectrum for 100 thresholds (Layer 4 Cache Miss)...
 --- Spectrum Generation Complete ---
-100 thresholds from 8.0 to 77.1</code></pre>
+100 thresholds from 9.2 to 77.8</code></pre>
 </div>
 <div class="cell-output cell-output-display">
 <div id="fig-sensitivity" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -1057,7 +1057,7 @@ Figure&nbsp;4: PoD vs.&nbsp;Threshold Sensitivity Plot
 <section id="sec-reliability-matrix" class="level3" data-number="5.2">
 <h3 data-number="5.2" class="anchored" data-anchor-id="sec-reliability-matrix"><span class="header-section-number">5.2</span> The reliability matrix</h3>
 <p><code>digiqual.pod.reliability_matrix()</code> arranges <code>reliability_table</code> as a table: one row per target PoD, one column per confidence level. With <code>as_text=True</code> the values are rounded and unreached targets read <em>Not Reached</em>; without it they stay numbers (NaN when not reached).</p>
-<div id="bbdf37ee" class="cell" data-execution_count="10">
+<div id="8cd20b09" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> digiqual.pod <span class="im">import</span> reliability_matrix</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>reliability_matrix(uq_results[<span class="st">"reliability_table"</span>], as_text<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1080,34 +1080,34 @@ Figure&nbsp;4: PoD vs.&nbsp;Threshold Sensitivity Plot
 <tr class="odd">
 <th data-quarto-table-cell-role="th">0</th>
 <td>a50</td>
-<td>5.223</td>
-<td>5.250</td>
-<td>5.260</td>
-<td>5.268</td>
+<td>5.315</td>
+<td>5.334</td>
+<td>5.347</td>
+<td>5.356</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">1</th>
 <td>a90</td>
-<td>5.385</td>
-<td>5.463</td>
-<td>5.483</td>
-<td>5.528</td>
+<td>5.454</td>
+<td>5.476</td>
+<td>5.484</td>
+<td>5.491</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">2</th>
 <td>a95</td>
-<td>5.445</td>
-<td>5.624</td>
-<td>5.641</td>
-<td>5.683</td>
+<td>5.486</td>
+<td>5.501</td>
+<td>5.504</td>
+<td>5.522</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">3</th>
 <td>a99</td>
 <td>5.547</td>
-<td>5.975</td>
-<td>6.028</td>
-<td>6.070</td>
+<td>5.586</td>
+<td>5.590</td>
+<td>5.595</td>
 </tr>
 </tbody>
 </table>
@@ -1122,7 +1122,7 @@ Figure&nbsp;4: PoD vs.&nbsp;Threshold Sensitivity Plot
 <section id="sec-fit-model" class="level3" data-number="6.1">
 <h3 data-number="6.1" class="anchored" data-anchor-id="sec-fit-model"><span class="header-section-number">6.1</span> Fitting the model on its own: <code>fit_model()</code></h3>
 <p><code>pod()</code> fits the model itself, but you can also fit it first, for example to check the chosen model before any PoD. <code>fit_model(model_override="auto", force_degree=None, bandwidth_ratio=None, progress_callback=None)</code> fits the surrogate (mean) model, the scatter (variance) model, the error distribution and the Sobol indices, all on every input. The result is cached and also stored in <code>study.model_results</code>, so a later <code>pod()</code> with the same model reuses it.</p>
-<div id="021ae415" class="cell" data-execution_count="11">
+<div id="7de509d0" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> study.fit_model()  <span class="co"># "auto": the cross-validation pick</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Model:"</span>, fit[<span class="st">"model_key"</span>], <span class="st">"| error distribution:"</span>, fit[<span class="st">"dist_info"</span>][<span class="dv">0</span>])</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1133,16 +1133,16 @@ Figure&nbsp;4: PoD vs.&nbsp;Threshold Sensitivity Plot
 <pre><code>1. Loading surrogate models from cache (Cache Hit)...
 -&gt; Selected Model: Polynomial (Degree 2)
 2. Loading Variance Model, Distribution &amp; Sobol from cache (Cache Hit)...
-   -&gt; Smoothing Bandwidth: 1.2699 (input std devs)
-   -&gt; Selected Distribution: weibull_max
-Model: ('Polynomial', 2) | error distribution: weibull_max
+   -&gt; Smoothing Bandwidth: 1.2414 (input std devs)
+   -&gt; Selected Distribution: gamma
+Model: ('Polynomial', 2) | error distribution: gamma
 1. Loading surrogate models from cache (Cache Hit)...
 -&gt; Selected Model: Polynomial (Degree 3)
 2. Fitting Variance Model &amp; Inferring Distribution (Cache Miss)...
    -&gt; Optimizing bandwidth via LOO-CV...
 -&gt; Calculating Total-Order Sobol Indices...
-   -&gt; Smoothing Bandwidth: 1.2528 (input std devs)
-   -&gt; Selected Distribution: norm
+   -&gt; Smoothing Bandwidth: 1.4084 (input std devs)
+   -&gt; Selected Distribution: weibull_max
 Forced model: ('Polynomial', 3)</code></pre>
 </div>
 </div>
@@ -1155,7 +1155,7 @@ Forced model: ('Polynomial', 3)</code></pre>
 <li><code>nuisance_dists</code> gives a variable a distribution, as a <code>(scipy_name, params)</code> pair. <code>digiqual.integration.estimate_nuisance_distribution(values, kind)</code> fits one to data, for each <code>kind</code> in <code>NUISANCE_DISTRIBUTIONS</code> (Uniform, Normal, Lognormal, Weibull). It returns <code>None</code> for Uniform, and raises a <code>ValueError</code> if the distribution can’t be fitted (Lognormal and Weibull need positive values).</li>
 <li><code>nuisance_bounds</code> narrows the integration range, as <code>{column: (low, high)}</code>. Limits outside the observed data are clamped to it, because the model can’t be trusted there.</li>
 </ul>
-<div id="366cad65" class="cell" data-execution_count="12">
+<div id="2dfef7b0" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> digiqual.integration <span class="im">import</span> NUISANCE_DISTRIBUTIONS, estimate_nuisance_distribution</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Available:"</span>, NUISANCE_DISTRIBUTIONS)</span>
@@ -1174,25 +1174,25 @@ Forced model: ('Polynomial', 3)</code></pre>
 <span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Integration range used:"</span>, bounded[<span class="st">"nuisance_bounds"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Available: ('Uniform', 'Normal', 'Lognormal', 'Weibull')
-Fitted Normal: ('norm', (0.2575432052430568, 0.14559739368947036))
+Fitted Normal: ('norm', (0.2546555958349883, 0.14137801537597353))
 --- Starting Reliability Analysis (PoIs: ['Length'] - Nuisance: ['Roughness']) ---
 -&gt; Slicing surface at: {'Angle': 0.0}
 1. Loading surrogate models from cache (Cache Hit)...
 -&gt; Selected Model: Polynomial (Degree 2)
 2. Loading Variance Model, Distribution &amp; Sobol from cache (Cache Hit)...
-   -&gt; Smoothing Bandwidth: 1.2699 (input std devs)
-   -&gt; Selected Distribution: weibull_max
+   -&gt; Smoothing Bandwidth: 1.2414 (input std devs)
+   -&gt; Selected Distribution: gamma
 3. Integrating PoD Curve from Scratch (Cache Miss)...
 4. Skipping Bootstrap (n_boot=0)...
 --- Analysis Complete ---
-Integration range used: {'Roughness': (0.1, 0.4903000294468018)}</code></pre>
+Integration range used: {'Roughness': (0.1, 0.49758733874505734)}</code></pre>
 </div>
 </div>
 </section>
 <section id="sec-progress" class="level3" data-number="6.3">
 <h3 data-number="6.3" class="anchored" data-anchor-id="sec-progress"><span class="header-section-number">6.3</span> Progress callbacks</h3>
 <p><code>fit_model()</code> and <code>pod()</code> take a <code>progress_callback</code>, called as <code>(done, total)</code> or <code>(done, total, label)</code>: <code>fit_model()</code> while it cross-validates the candidate models (only the first, slow fit for a dataset), and <code>pod()</code> during the bootstrap. The app uses these for its progress panels. Progress messages also go to the <code>"digiqual"</code> logger.</p>
-<div id="0ea4e20f" class="cell" data-execution_count="13">
+<div id="838b218d" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> report(done, total, label<span class="op">=</span><span class="st">""</span>):</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> done <span class="op">==</span> total:</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"Finished </span><span class="sc">{</span>total<span class="sc">}</span><span class="ss"> bootstrap iterations"</span>)</span>
@@ -1204,14 +1204,14 @@ Integration range used: {'Roughness': (0.1, 0.4903000294468018)}</code></pre>
 1. Loading surrogate models from cache (Cache Hit)...
 -&gt; Selected Model: Polynomial (Degree 2)
 2. Loading Variance Model, Distribution &amp; Sobol from cache (Cache Hit)...
-   -&gt; Smoothing Bandwidth: 1.2699 (input std devs)
-   -&gt; Selected Distribution: weibull_max
+   -&gt; Smoothing Bandwidth: 1.2414 (input std devs)
+   -&gt; Selected Distribution: gamma
 3. Loading PoD Curve from Individual Cache (Layer 3 Hit)...
 4. Running Bootstrap (20 iterations on 1 cores)...
    -&gt; [Bootstrap] Running 20 iterations on 1 worker core(s)...
    -&gt; [Bootstrap Progress] Completed 20/20 iterations (100%)...
 Finished 20 bootstrap iterations
-   -&gt; a90/95 Reliability Index: 5.478
+   -&gt; a90/95 Reliability Index: 5.476
 --- Analysis Complete ---</code></pre>
 </div>
 </div>
@@ -1225,7 +1225,7 @@ Finished 20 bootstrap iterations
 <li>text columns, and completely empty ones, are dropped;</li>
 <li>stray text cells in a numeric column become missing values, so validation later drops those rows.</li>
 </ul>
-<div id="2a562152" class="cell" data-execution_count="14">
+<div id="c9f1c4f7" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> digiqual.io <span class="im">import</span> clean_columns</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> pd.DataFrame({</span>

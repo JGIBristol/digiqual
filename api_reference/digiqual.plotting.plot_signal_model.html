@@ -322,17 +322,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    local_std<span class="op">=</span><span class="va">None</span>,</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    poi_name<span class="op">=</span><span class="st">'Parameter of Interest'</span>,</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    dist_info<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Diagnostic Plot 1: Signal vs Parameter of Interest (The Physics).</p>
 <p>Visualizes the raw simulation data, the fitted mean model, and the detection threshold. Equivalent to Figure 6/12 in the Generalized Method paper.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 7%">
-<col style="width: 7%">
-<col style="width: 69%">
-<col style="width: 16%">
+<col style="width: 3%">
+<col style="width: 6%">
+<col style="width: 81%">
+<col style="width: 8%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -376,7 +377,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="even">
 <td>local_std</td>
 <td>np.ndarray</td>
-<td>The predicted standard deviation at <code>X_eval</code>. If given, adds ±2σ (about 95%) prediction bounds. Defaults to None.</td>
+<td>The predicted standard deviation at <code>X_eval</code>. If given, adds 95% prediction bounds. Defaults to None.</td>
 <td><code>None</code></td>
 </tr>
 <tr class="odd">
@@ -389,6 +390,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>ax</td>
 <td>plt.Axes</td>
 <td>Axes to draw on. Defaults to None (a new figure is created).</td>
+<td><code>None</code></td>
+</tr>
+<tr class="odd">
+<td>dist_info</td>
+<td>tuple[str, tuple]</td>
+<td><code>(dist_name, dist_params)</code> of the standardised residual distribution (from <code>infer_best_distribution</code>). If given, the bounds are <code>mean + local_std * F^-1(0.025 / 0.975)</code>, matching the error model used for the PoD; otherwise they are mean ± 1.96σ (Normal errors).</td>
 <td><code>None</code></td>
 </tr>
 </tbody>

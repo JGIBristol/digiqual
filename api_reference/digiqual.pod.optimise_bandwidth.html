@@ -313,9 +313,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="digiqual.pod.optimise_bandwidth" class="level1">
 <h1>optimise_bandwidth</h1>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>optimise_bandwidth(X, residuals, min_ratio<span class="op">=</span><span class="fl">0.01</span>, max_ratio<span class="op">=</span><span class="fl">0.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>optimise_bandwidth(X, residuals, min_ratio<span class="op">=</span><span class="fl">0.075</span>, max_ratio<span class="op">=</span><span class="fl">0.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Finds the optimal kernel smoothing bandwidth using Leave-One-Out Cross-Validation (LOO-CV).</p>
 <p>This function automatically determines the best smoothing window (sigma) for the variance model. It evaluates different bandwidths by predicting the squared residual of each point using a Gaussian weighted average of all <em>other</em> points, selecting the bandwidth that minimizes the Mean Squared Error (MSE) of these predictions.</p>
+<p>[digiqual] The squared residuals are heavy-tailed, so with a very low search floor the CV occasionally locks onto a tiny bandwidth that chases a few large residuals. The variance estimate then follows the local data density rather than the scatter, and the signal-plot envelope and PoD curve wobble. A floor of 7.5 % of the standardised input range removes most of these cases. In simulation studies (uneven sampling, smooth and locally peaked scatter) it was about as accurate as the old 1 % floor; higher floors began to flatten genuine local peaks in the scatter.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
@@ -349,8 +350,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>min_ratio</td>
 <td>float</td>
-<td>The lower bound for the optimizer’s search space, as a fraction of the largest range of the standardised inputs. Defaults to 0.01.</td>
-<td><code>0.01</code></td>
+<td>The lower bound for the optimizer’s search space, as a fraction of the largest range of the standardised inputs. Defaults to 0.075.</td>
+<td><code>0.075</code></td>
 </tr>
 <tr class="even">
 <td>max_ratio</td>

@@ -487,7 +487,7 @@ window.Quarto = {
 <section id="sec-workflow-solver" class="level3" data-number="4.1">
 <h3 data-number="4.1" class="anchored" data-anchor-id="sec-workflow-solver"><span class="header-section-number">4.1</span> Define a Solver and Executor</h3>
 <p>For this tutorial, we will write a standard Python function to simulate our physics. We will then wrap it in the <code>PythonExecutor</code>.</p>
-<div id="a6dbfea2" class="cell" data-execution_count="1">
+<div id="99a5a66f" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> digiqual.executors <span class="im">import</span> PythonExecutor</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -533,7 +533,7 @@ window.Quarto = {
 <section id="sec-workflow-configure" class="level3" data-number="4.2">
 <h3 data-number="4.2" class="anchored" data-anchor-id="sec-workflow-configure"><span class="header-section-number">4.2</span> Configure the Study</h3>
 <p>We define our input variables and the ranges we want to explore.</p>
-<div id="f18b652c" class="cell" data-execution_count="2">
+<div id="463372b4" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> digiqual.core <span class="im">import</span> SimulationStudy</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Define inputs ranges</span></span>
@@ -546,7 +546,7 @@ window.Quarto = {
 <section id="sec-workflow-run" class="level3" data-number="4.3">
 <h3 data-number="4.3" class="anchored" data-anchor-id="sec-workflow-run"><span class="header-section-number">4.3</span> Run Optimisation</h3>
 <p>This single command handles the entire Active Learning loop:</p>
-<div id="2e69bffa" class="cell" data-execution_count="3">
+<div id="68190826" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>study.optimise(</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    executor<span class="op">=</span>executor,</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    ranges<span class="op">=</span>ranges,</span>
@@ -592,12 +592,12 @@ Diagnostics flagged issues. Initiating Active Learning...
 ----------------------------------------
 &gt;&gt;&gt; SEARCH COMPLETE &lt;&lt;&lt;
 Total Time:      0.01 minutes
-Successful Runs: 49
-Failed Runs:     1 (in graveyard)
+Successful Runs: 50
+Failed Runs:     0 (in graveyard)
 Total Attempted: 50
 ----------------------------------------
 
-Data initialized/overwritten. Total rows: 49</code></pre>
+Data initialized/overwritten. Total rows: 50</code></pre>
 </div>
 </div>
 </section>
@@ -616,17 +616,17 @@ Data initialized/overwritten. Total rows: 49</code></pre>
 <div aria-describedby="fig-results-optim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="quarto-layout-row">
 <div class="cell-output cell-output-stdout quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
-<pre><code>Total Simulations Run: 49
+<pre><code>Total Simulations Run: 50
 Running validation...
-Validation passed. 49 valid rows ready.
+Validation passed. 50 valid rows ready.
 --- Starting Reliability Analysis (PoIs: ['Length', 'Angle'] - Nuisance: ['Roughness']) ---
 1. Training all surrogate models (Cache Miss)...
--&gt; Selected Model: Polynomial (Degree 3)
+-&gt; Selected Model: Polynomial (Degree 5)
 2. Fitting Variance Model &amp; Inferring Distribution (Cache Miss)...
    -&gt; Optimizing bandwidth via LOO-CV...
 -&gt; Calculating Total-Order Sobol Indices...
-   -&gt; Smoothing Bandwidth: 1.2957 (input std devs)
-   -&gt; Selected Distribution: norm
+   -&gt; Smoothing Bandwidth: 0.5006 (input std devs)
+   -&gt; Selected Distribution: weibull_min
 3. Integrating PoD Curve from Scratch (Cache Miss)...
 4. Running Bootstrap (1000 iterations on 10 cores)...
    -&gt; [Bootstrap] Running 1000 iterations on 10 worker core(s)...
@@ -672,7 +672,7 @@ Validation passed. 49 valid rows ready.
 <div id="fig-results-optim-2" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-results-optim-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="optimisation_files/figure-html/fig-results-optim-output-3.png" data-ref-parent="fig-results-optim" width="476" height="485" class="figure-img">
+<img src="optimisation_files/figure-html/fig-results-optim-output-3.png" data-ref-parent="fig-results-optim" width="476" height="484" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-results-optim-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 (b) Signal Response Model (Physics)
@@ -746,7 +746,7 @@ end</code></pre>
 <section id="sec-matlab-run" class="level4" data-number="5.1.2">
 <h4 data-number="5.1.2" class="anchored" data-anchor-id="sec-matlab-run"><span class="header-section-number">5.1.2</span> The DigiQual Execution</h4>
 <p>You just provide the name of the MATLAB file. The Executor builds the headless terminal command automatically.</p>
-<div id="dc27d8e4" class="cell" data-execution_count="5">
+<div id="c1e223d7" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> digiqual.executors <span class="im">import</span> MatlabExecutor</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>executor <span class="op">=</span> MatlabExecutor(wrapper_name<span class="op">=</span><span class="st">"matlab_wrapper"</span>)</span>
@@ -762,7 +762,7 @@ end</code></pre>
 <section id="sec-cli-solver" class="level4" data-number="5.2.1">
 <h4 data-number="5.2.1" class="anchored" data-anchor-id="sec-cli-solver"><span class="header-section-number">5.2.1</span> The External Solver Script (<code>run_ansys_simulation.py</code>)</h4>
 <p>This script represents your standalone software. It must accept the input and output file paths as command-line arguments, read the input CSV, perform its calculations, and save the output CSV.</p>
-<div id="a2af5531" class="cell" data-execution_count="6">
+<div id="3929ed7c" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -794,7 +794,7 @@ end</code></pre>
 <section id="sec-cli-run" class="level4" data-number="5.2.2">
 <h4 data-number="5.2.2" class="anchored" data-anchor-id="sec-cli-run"><span class="header-section-number">5.2.2</span> The DigiQual Execution</h4>
 <p>You define the exact terminal command needed to run the script above, and pass it to the <code>CLIExecutor</code>.</p>
-<div id="1d68bdf5" class="cell" data-execution_count="7">
+<div id="57e96299" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> digiqual.executors <span class="im">import</span> CLIExecutor</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The exact command you would type into your terminal</span></span>

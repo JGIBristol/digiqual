@@ -376,7 +376,7 @@ window.Quarto = {
 <section id="sec-benchmark" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="sec-benchmark"><span class="header-section-number">2</span> Executable Benchmark Workflow Script</h2>
 <p>Below is a self-contained executable Python script that benchmarks a large realistic dataset (<span class="math inline">\(N=300\)</span> samples, 3D input domain: Length, Angle, Roughness) across <strong>Workflow A (C++ Accelerated)</strong> and <strong>Workflow B (Python-Only Fallback)</strong> step-by-step, recording precise execution times for each phase.</p>
-<div id="ab048b8d" class="cell" data-execution_count="1">
+<div id="f9cc31a7" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -494,20 +494,20 @@ window.Quarto = {
    -&gt; [Bootstrap] Running 100 iterations on 1 worker core(s)...
    -&gt; [Bootstrap Progress] Completed 50/100 iterations (50%)...
    -&gt; [Bootstrap Progress] Completed 100/100 iterations (100%)...
-[C++] Bootstrap Resampling (100 resamples x 100 pts):    1.1765 s
+[C++] Bootstrap Resampling (100 resamples x 100 pts):    1.1710 s
 
 --- Running Workflow B (Python-Only Fallback) ---
-[Python] Monte Carlo Marginalisation (100 pts x 1,000 MC): 0.2307 s
+[Python] Monte Carlo Marginalisation (100 pts x 1,000 MC): 0.2329 s
    -&gt; [Bootstrap] Running 100 iterations on 1 worker core(s)...
    -&gt; [Bootstrap Progress] Completed 50/100 iterations (50%)...
    -&gt; [Bootstrap Progress] Completed 100/100 iterations (100%)...
-[Python] Bootstrap Resampling (100 resamples x 100 pts):    10.9396 s
+[Python] Bootstrap Resampling (100 resamples x 100 pts):    11.0342 s
 
 ======================================================
 SPEEDUP RESULTS
 ======================================================
-MC Marginalisation Speedup: 10.61x Faster
-Bootstrap Resampling Speedup: 9.30x Faster
+MC Marginalisation Speedup: 10.73x Faster
+Bootstrap Resampling Speedup: 9.42x Faster
 ======================================================</code></pre>
 </div>
 </div>
@@ -516,7 +516,7 @@ Bootstrap Resampling Speedup: 9.30x Faster
 <h2 data-number="3" class="anchored" data-anchor-id="sec-fallback"><span class="header-section-number">3</span> Automatic Fallback System</h2>
 <p><code>digiqual</code> guarantees full cross-platform compatibility. If the C++ binaries are not compiled (for example, in lightweight embedded environments or minimal Python installations), the toolkit <strong>automatically and seamlessly defaults back to Python</strong>.</p>
 <p>The fallback manager (<code>src/digiqual/cpp_fallback.py</code>) checks extension availability at import time:</p>
-<div id="434653fa" class="cell" data-execution_count="2">
+<div id="812fe7f1" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> digiqual.cpp_fallback <span class="im">import</span> HAS_CPP, predict_local_std_fast</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> HAS_CPP:</span>
