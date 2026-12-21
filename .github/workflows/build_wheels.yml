@@ -24,7 +24,7 @@ jobs:
       matrix:
         # macos-15-intel is Intel x64, macos-15 is Apple Silicon arm64; building
         # natively on each avoids cross-compiling the C++ extension. (macos-13
-        # no longer exists and macos-14 is deprecated as of late 2026 -- check
+        # and macos-14 have both been retired -- check
         # https://github.com/actions/runner-images for current labels before
         # reusing this matrix much later.)
         os: [ubuntu-latest, windows-latest, macos-15-intel, macos-15]
