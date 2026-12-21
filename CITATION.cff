@@ -5,7 +5,7 @@ authors:
   given-names: "Josh"
   orcid: "https://orcid.org/0000-0002-2917-3621"
 title: "digiqual: Statistical Toolkit for Reliability Assessment in NDT"
-version: 0.30.0
+version: 0.30.1
 doi: "10.5281/zenodo.18890932"
 date-released: 2026-12-21
 url: "https://github.com/JGIBristol/digiqual"
