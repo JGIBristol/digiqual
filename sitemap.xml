@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/docs/install.html</loc>
-    <lastmod>2026-12-21T11:37:29.126Z</lastmod>
+    <lastmod>2026-12-21T11:52:29.580Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/docs/gui.html</loc>
@@ -26,399 +26,399 @@
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/pod.html</loc>
-    <lastmod>2026-12-21T11:37:57.314Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.376Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/io.html</loc>
-    <lastmod>2026-12-21T11:37:57.220Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.283Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/index.html</loc>
-    <lastmod>2026-12-21T11:37:57.154Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.222Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/dq_ui.html</loc>
-    <lastmod>2026-12-21T11:37:57.210Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.275Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.sampling.generate_lhs.html</loc>
-    <lastmod>2026-12-21T11:37:57.222Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.286Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.reliability_matrix.html</loc>
-    <lastmod>2026-12-21T11:37:57.307Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.368Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.polynomial_raw_coefficients.html</loc>
-    <lastmod>2026-12-21T11:37:57.303Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.364Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.optimise_bandwidth.html</loc>
-    <lastmod>2026-12-21T11:37:57.299Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.361Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.generate_latex_equation.html</loc>
-    <lastmod>2026-12-21T11:37:57.294Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.356Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.fit_all_robust_mean_models.html</loc>
-    <lastmod>2026-12-21T11:37:57.290Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.352Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.compute_kriging_loo_residuals.html</loc>
-    <lastmod>2026-12-21T11:37:57.284Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.346Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.calculate_sobol_indices.html</loc>
-    <lastmod>2026-12-21T11:37:57.280Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.342Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.build_refit_model.html</loc>
-    <lastmod>2026-12-21T11:37:57.276Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.338Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.build_kriging_gpr.html</loc>
-    <lastmod>2026-12-21T11:37:57.272Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.334Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.build_fixed_kernel_gpr.html</loc>
-    <lastmod>2026-12-21T11:37:57.269Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.331Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.ScaledGaussianProcessRegressor.transform_X.html</loc>
-    <lastmod>2026-12-21T11:37:57.260Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.322Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.ScaledGaussianProcessRegressor.html</loc>
-    <lastmod>2026-12-21T11:37:57.262Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.324Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.ScaledGaussianProcessRegressor.freeze_scaling.html</loc>
-    <lastmod>2026-12-21T11:37:57.255Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.317Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.plotting.plot_signal_surface.html</loc>
-    <lastmod>2026-12-21T11:37:57.354Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.417Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.plotting.plot_pod_vs_threshold.html</loc>
-    <lastmod>2026-12-21T11:37:57.348Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.411Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.plotting.plot_pod_curve.html</loc>
-    <lastmod>2026-12-21T11:37:57.344Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.406Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.plotting.plot_collinearity_matrix.html</loc>
-    <lastmod>2026-12-21T11:37:57.338Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.401Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.io.clean_columns.html</loc>
-    <lastmod>2026-12-21T11:37:57.216Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.281Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.integration.compute_multi_dim_pod.html</loc>
-    <lastmod>2026-12-21T11:37:57.319Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.381Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.executors.PythonExecutor.run.html</loc>
-    <lastmod>2026-12-21T11:37:57.366Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.429Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.executors.MatlabExecutor.html</loc>
-    <lastmod>2026-12-21T11:37:57.365Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.427Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.executors.Executor.html</loc>
-    <lastmod>2026-12-21T11:37:57.363Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.425Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.executors.CLIExecutor.html</loc>
-    <lastmod>2026-12-21T11:37:57.360Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.423Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.diagnostics.sample_sufficiency.html</loc>
-    <lastmod>2026-12-21T11:37:57.235Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.299Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.diagnostics.check_input_coverage.html</loc>
-    <lastmod>2026-12-21T11:37:57.230Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.294Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.diagnostics.ValidationError.html</loc>
-    <lastmod>2026-12-21T11:37:57.225Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.289Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.cpp_fallback.predict_local_std_scaled.html</loc>
-    <lastmod>2026-12-21T11:37:57.382Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.445Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.cpp_fallback.input_scale.html</loc>
-    <lastmod>2026-12-21T11:37:57.377Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.440Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.cpp_fallback.HAS_CPP.html</loc>
-    <lastmod>2026-12-21T11:37:57.373Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.436Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.model_key_args.html</loc>
-    <lastmod>2026-12-21T11:37:57.212Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.276Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.visualise.html</loc>
-    <lastmod>2026-12-21T11:37:57.200Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.265Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.refine.html</loc>
-    <lastmod>2026-12-21T11:37:57.197Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.262Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.plot_pod_vs_threshold.html</loc>
-    <lastmod>2026-12-21T11:37:57.190Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.256Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.optimise.html</loc>
-    <lastmod>2026-12-21T11:37:57.187Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.253Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.get_unassigned_parameters.html</loc>
-    <lastmod>2026-12-21T11:37:57.179Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.245Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.fit_model.html</loc>
-    <lastmod>2026-12-21T11:37:57.176Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.242Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.diagnose.html</loc>
-    <lastmod>2026-12-21T11:37:57.170Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.237Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.add_data.html</loc>
-    <lastmod>2026-12-21T11:37:57.164Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.232Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.ahat.fit_linear_a_hat_model.html</loc>
-    <lastmod>2026-12-21T11:37:57.331Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.394Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.ahat.bootstrap_linear_pod_ci.html</loc>
-    <lastmod>2026-12-21T11:37:57.326Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.389Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.adaptive.generate_targeted_samples.html</loc>
-    <lastmod>2026-12-21T11:37:57.244Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.308Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/defaults.html</loc>
-    <lastmod>2026-12-21T11:37:57.372Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.435Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/core.html</loc>
-    <lastmod>2026-12-21T11:37:57.215Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.279Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/ahat.html</loc>
-    <lastmod>2026-12-21T11:37:57.337Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.399Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/adaptive.html</loc>
-    <lastmod>2026-12-21T11:37:57.251Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.314Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/core.SimulationStudy.html</loc>
-    <lastmod>2026-12-21T11:37:57.209Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.274Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/cpp_fallback.html</loc>
-    <lastmod>2026-12-21T11:37:57.385Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.448Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/diagnostics.html</loc>
-    <lastmod>2026-12-21T11:37:57.240Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.304Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.adaptive.run_adaptive_search.html</loc>
-    <lastmod>2026-12-21T11:37:57.249Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.313Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.ahat.compute_linear_pod_curve.html</loc>
-    <lastmod>2026-12-21T11:37:57.329Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.391Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.ahat.plot_linear_signal_model.html</loc>
-    <lastmod>2026-12-21T11:37:57.335Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.397Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.compute_pod_spectrum.html</loc>
-    <lastmod>2026-12-21T11:37:57.168Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.235Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.estimate_compute_time.html</loc>
-    <lastmod>2026-12-21T11:37:57.172Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.239Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.get_data_summary.html</loc>
-    <lastmod>2026-12-21T11:37:57.177Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.243Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.linear_pod.html</loc>
-    <lastmod>2026-12-21T11:37:57.182Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.248Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.plot_collinearity.html</loc>
-    <lastmod>2026-12-21T11:37:57.188Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.254Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.pod.html</loc>
-    <lastmod>2026-12-21T11:37:57.194Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.259Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.update_slice.html</loc>
-    <lastmod>2026-12-21T11:37:57.199Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.264Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.SimulationStudy.visualise_linear.html</loc>
-    <lastmod>2026-12-21T11:37:57.202Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.267Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.core.model_override_args.html</loc>
-    <lastmod>2026-12-21T11:37:57.213Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.278Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.cpp_fallback.compute_pod_probs_fast.html</loc>
-    <lastmod>2026-12-21T11:37:57.375Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.438Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.cpp_fallback.predict_local_std_fast.html</loc>
-    <lastmod>2026-12-21T11:37:57.380Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.442Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.cpp_fallback.set_cpp_threads.html</loc>
-    <lastmod>2026-12-21T11:37:57.383Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.446Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.diagnostics.bootstrap_convergence_trace.html</loc>
-    <lastmod>2026-12-21T11:37:57.228Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.292Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.diagnostics.relative_spread.html</loc>
-    <lastmod>2026-12-21T11:37:57.232Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.296Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.diagnostics.validate_simulation.html</loc>
-    <lastmod>2026-12-21T11:37:57.237Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.302Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.executors.CLIExecutor.run.html</loc>
-    <lastmod>2026-12-21T11:37:57.358Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.421Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.executors.Executor.run.html</loc>
-    <lastmod>2026-12-21T11:37:57.362Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.424Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.executors.PythonExecutor.html</loc>
-    <lastmod>2026-12-21T11:37:57.368Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.431Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.integration.NUISANCE_DISTRIBUTIONS.html</loc>
-    <lastmod>2026-12-21T11:37:57.315Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.377Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.integration.estimate_nuisance_distribution.html</loc>
-    <lastmod>2026-12-21T11:37:57.322Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.384Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.io.read_results_csv.html</loc>
-    <lastmod>2026-12-21T11:37:57.218Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.282Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.plotting.plot_kriging_diagnostics.html</loc>
-    <lastmod>2026-12-21T11:37:57.341Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.404Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.plotting.plot_pod_surface.html</loc>
-    <lastmod>2026-12-21T11:37:57.346Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.409Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.plotting.plot_signal_model.html</loc>
-    <lastmod>2026-12-21T11:37:57.351Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.414Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.ScaledGaussianProcessRegressor.fit.html</loc>
-    <lastmod>2026-12-21T11:37:57.253Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.315Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.ScaledGaussianProcessRegressor.predict.html</loc>
-    <lastmod>2026-12-21T11:37:57.257Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.319Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.ScaledGaussianProcessRegressor.sample_y.html</loc>
-    <lastmod>2026-12-21T11:37:57.259Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.321Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.bootstrap_pod_ci.html</loc>
-    <lastmod>2026-12-21T11:37:57.267Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.329Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.build_kriging_candidate_kernels.html</loc>
-    <lastmod>2026-12-21T11:37:57.271Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.333Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.build_polynomial_model.html</loc>
-    <lastmod>2026-12-21T11:37:57.274Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.336Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.calculate_reliability_point.html</loc>
-    <lastmod>2026-12-21T11:37:57.278Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.340Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.compute_kriging_group_loo_means.html</loc>
-    <lastmod>2026-12-21T11:37:57.282Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.344Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.compute_pod_curve.html</loc>
-    <lastmod>2026-12-21T11:37:57.287Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.349Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.fit_variance_model.html</loc>
-    <lastmod>2026-12-21T11:37:57.292Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.354Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.infer_best_distribution.html</loc>
-    <lastmod>2026-12-21T11:37:57.296Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.358Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.plot_model_selection.html</loc>
-    <lastmod>2026-12-21T11:37:57.301Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.363Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.predict_local_std.html</loc>
-    <lastmod>2026-12-21T11:37:57.305Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.366Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.pod.select_cv_winner.html</loc>
-    <lastmod>2026-12-21T11:37:57.308Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.370Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/digiqual.sampling.reorder_max_min.html</loc>
-    <lastmod>2026-12-21T11:37:57.223Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.287Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/executors.html</loc>
-    <lastmod>2026-12-21T11:37:57.369Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.432Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/integration.html</loc>
-    <lastmod>2026-12-21T11:37:57.323Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.385Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/plotting.html</loc>
-    <lastmod>2026-12-21T11:37:57.356Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.420Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/api_reference/sampling.html</loc>
-    <lastmod>2026-12-21T11:37:57.224Z</lastmod>
+    <lastmod>2026-12-21T11:53:12.288Z</lastmod>
   </url>
   <url>
     <loc>https://JGIBristol.github.io/digiqual/docs/caching.html</loc>

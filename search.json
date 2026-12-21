@@ -131,7 +131,7 @@
     "href": "docs/install.html#sec-install-uv",
     "title": "Installation",
     "section": "1 Option 1: Install via uv (Recommended)",
-    "text": "1 Option 1: Install via uv (Recommended)\nIf you are managing a project with uv, add digiqual as a dependency:\n\nTo install the latest stable release (v0.30.1):\n\nuv add \"digiqual\"\n\nTo install the latest development version (main branch from github):\n\nuv add \"digiqual @ git+https://github.com/JGIBristol/digiqual.git\"\nIf you just want to install it into a virtual environment without modifying a project file (e.g., for a quick script), use pip interface:\nuv pip install digiqual",
+    "text": "1 Option 1: Install via uv (Recommended)\nIf you are managing a project with uv, add digiqual as a dependency:\n\nTo install the latest stable release (v0.30.2):\n\nuv add \"digiqual\"\n\nTo install the latest development version (main branch from github):\n\nuv add \"digiqual @ git+https://github.com/JGIBristol/digiqual.git\"\nIf you just want to install it into a virtual environment without modifying a project file (e.g., for a quick script), use pip interface:\nuv pip install digiqual",
     "crumbs": [
       "Getting Started",
       "Installation & Setup"
@@ -142,7 +142,7 @@
     "href": "docs/install.html#sec-install-pip",
     "title": "Installation",
     "section": "2 Option 2: Install via standard pip",
-    "text": "2 Option 2: Install via standard pip\nTo install the latest stable release (v0.30.1):\npip install digiqual\nTo install the latest development version:\npip install \"git+https://github.com/JGIBristol/digiqual.git\"",
+    "text": "2 Option 2: Install via standard pip\nTo install the latest stable release (v0.30.2):\npip install digiqual\nTo install the latest development version:\npip install \"git+https://github.com/JGIBristol/digiqual.git\"",
     "crumbs": [
       "Getting Started",
       "Installation & Setup"
