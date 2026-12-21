@@ -69,3 +69,72 @@ def test_explorer_input_ids_change_with_each_study():
     # A new dataset gets fresh controls, not the previous one's (kept) input values
     assert state.col_id("int_lo", "Depth") != first
     assert state.col_id("role", "Depth") != state.col_id("dist", "Depth")
+
+
+def test_recipe_from_record_translates_app_snapshot():
+    from digiqual.gui.stage_pod import recipe_from_record
+    from digiqual.recipe import dumps_recipe, recipe_to_script
+
+    record = {
+        "config": {
+            "model": ("Polynomial", 2),
+            "plot": ["Length"],
+            "integrate": {"Angle": {"dist": "Normal", "bounds": (10.0, 80.0)}},
+            "slice": {"Noise": 0.25},
+            "threshold": 4.0,
+        },
+        "settings": {
+            "n_boot": 100,
+            "n_jobs": -1,
+            "target": 90,
+            "conf": 95,
+            "csv_name": "sim.csv",
+            "inputs": ["Length", "Angle", "Noise"],
+            "outcome": "Signal",
+            "thresholds": {
+                "ui_max_gap": 0.15,
+                "ui_min_r2": 0.6,
+                "ui_avg_cv": 0.1,
+                "ui_max_cv": 0.25,
+                "ui_max_vif": 4.0,
+            },
+        },
+    }
+    recipe = recipe_from_record(record)
+    assert recipe["data"] == {"path": "sim.csv", "inputs": ["Length", "Angle", "Noise"], "outcome": "Signal"}
+    assert recipe["model"] == {"override": "polynomial", "degree": 2}
+    assert recipe["diagnostics"]["max_gap_ratio"] == 0.15
+    assert recipe["pod"]["integrate"]["Angle"] == {"dist": "Normal", "bounds": [10.0, 80.0]}
+    assert "sim.csv" in dumps_recipe(recipe)
+    assert "force_degree=2" in recipe_to_script(recipe)
+
+
+def test_recipe_matches_df_and_choice_from_model():
+    import pandas as pd
+
+    from digiqual.gui.state import choice_from_model, recipe_matches_df
+
+    recipe = {"data": {"inputs": ["Length", "Angle"], "outcome": "Signal"}}
+    ok, missing = recipe_matches_df(recipe, pd.DataFrame(columns=["Length", "Angle", "Signal", "Extra"]))
+    assert ok and missing == []
+
+    ok, missing = recipe_matches_df(recipe, pd.DataFrame(columns=["Length", "Extra"]))
+    assert not ok and missing == ["Angle", "Signal"]
+
+    assert choice_from_model("auto", None) == "auto"
+    assert choice_from_model("kriging", None) == "kriging"
+    assert choice_from_model("polynomial", 3) == "poly-3"
+    assert choice_from_model("polynomial", None) == "auto"
+
+
+def test_recipe_matches_study_guards_mismatched_columns():
+    from types import SimpleNamespace
+
+    from digiqual.gui.state import recipe_matches_study
+
+    recipe = {"data": {"inputs": ["Length", "Angle"], "outcome": "Signal"}}
+    assert recipe_matches_study(recipe, SimpleNamespace(inputs=["Angle", "Length"], outcome="Signal"))
+    assert not recipe_matches_study(recipe, SimpleNamespace(inputs=["Length"], outcome="Signal"))
+    assert not recipe_matches_study(recipe, SimpleNamespace(inputs=["Length", "Angle"], outcome="Other"))
+    assert not recipe_matches_study(None, SimpleNamespace(inputs=["Length", "Angle"], outcome="Signal"))
+    assert not recipe_matches_study(recipe, None)

@@ -25,7 +25,7 @@ from .components import (
     slider_precision,
     stage_page,
 )
-from .state import AppState, logger, read_input, visualise
+from .state import AppState, logger, read_input, recipe_matches_study, visualise
 
 ROLES = {"plot": "Plot", "integrate": "Integrate", "slice": "Slice"}
 
@@ -70,6 +70,11 @@ def register(input, output, session, state: AppState):
             out[col] = (lo, hi, round(float(vals.median()), decimals), step, decimals)
         return out
 
+    def _matching_recipe(study):
+        """Return the pending recipe if its input/outcome columns match `study`."""
+        recipe = state.pending_recipe()
+        return recipe if recipe_matches_study(recipe, study) else None
+
     # ── Defaults once the candidate models are fitted ───────────────────────
     @reactive.effect
     @reactive.event(state.candidates_ready)
@@ -78,11 +83,28 @@ def register(input, output, session, state: AppState):
         study = current_study()
         if not r or study is None or slice_values():
             return
-        slice_values.set({col: r[col][2] for col in study.inputs})
-        threshold.set(r[study.outcome][2])
+        recipe = _matching_recipe(study)
+        if recipe is not None:
+            r_slices = recipe["pod"]["slice"]
+            slice_values.set({
+                col: r_slices.get(col, r[col][2]) for col in study.inputs
+            })
+            threshold.set(recipe["pod"]["threshold"])
+        else:
+            slice_values.set({col: r[col][2] for col in study.inputs})
+            threshold.set(r[study.outcome][2])
 
     def _default_roles(study):
-        """Keep the roles shown before; otherwise plot the most influential input."""
+        """Keep the roles shown before; otherwise use the loaded recipe or the top Sobol input."""
+        recipe = _matching_recipe(study)
+        if recipe is not None:
+            plot_set = set(recipe["pod"]["plot"])
+            int_set = set(recipe["pod"]["integrate"])
+            return {
+                col: read_input(input, col_id("role", col))
+                or ("plot" if col in plot_set else "integrate" if col in int_set else "slice")
+                for col in study.inputs
+            }
         sobol = (model_fit() or {}).get("sobol_indices") or {}
         top = max(study.inputs, key=lambda c: sobol.get(c, 0.0)) if sobol else study.inputs[0]
         return {col: read_input(input, col_id("role", col)) or ("plot" if col == top else "slice")
@@ -103,10 +125,13 @@ def register(input, output, session, state: AppState):
         rnd = lambda v: round(v, decimals)  # noqa: E731
         exact_step = 10 ** -decimals
         with reactive.isolate():
+            recipe = _matching_recipe(current_study())
+            rec_int = (recipe["pod"]["integrate"].get(col) if recipe else None) or {}
             current = slice_values().get(col, med)
-            dist = read_input(input, col_id("dist", col), "Uniform")
-            int_lo = read_input(input, col_id("int_lo", col), rnd(lo))
-            int_hi = read_input(input, col_id("int_hi", col), rnd(hi))
+            dist = read_input(input, col_id("dist", col), rec_int.get("dist", "Uniform"))
+            rec_bounds = rec_int.get("bounds")
+            int_lo = read_input(input, col_id("int_lo", col), rec_bounds[0] if rec_bounds else rnd(lo))
+            int_hi = read_input(input, col_id("int_hi", col), rec_bounds[1] if rec_bounds else rnd(hi))
 
         def labelled(label, control, class_=""):
             return ui.div(ui.span(label, class_="small text-muted"), control, class_=f"dq-inline-field {class_}")

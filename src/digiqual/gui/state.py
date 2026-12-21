@@ -67,6 +67,10 @@ class AppState:
         # PoD Analysis: the last bootstrap, {"config", "fit", "settings", "results", "spectrum"}
         self.uq_result = reactive.value(None)
 
+        # Loaded YAML recipe (optional, for restoring settings across stages)
+        self.pending_recipe = reactive.value(None)
+        self.recipe_name = reactive.value(None)
+
         # Bumped whenever study.plots is regenerated
         self.plot_trigger = reactive.value(0)
 
@@ -168,6 +172,32 @@ class AppState:
     def pod_kwargs(self, config: dict) -> dict:
         """`study.pod()` arguments for a config (see `analysis_kwargs`)."""
         return analysis_kwargs(self.current_study(), config)
+
+
+def recipe_matches_df(recipe: dict, df: pd.DataFrame) -> tuple[bool, list[str]]:
+    """Return ``(True, [])`` if all columns required by `recipe` exist in `df`."""
+    required = list(recipe["data"]["inputs"]) + [recipe["data"]["outcome"]]
+    missing = [c for c in required if c not in df.columns]
+    return (len(missing) == 0), missing
+
+
+def recipe_matches_study(recipe: dict | None, study) -> bool:
+    """Return True if `recipe`'s inputs and outcome match `study`."""
+    if recipe is None or study is None:
+        return False
+    return (
+        set(recipe["data"]["inputs"]) == set(study.inputs)
+        and recipe["data"]["outcome"] == study.outcome
+    )
+
+
+def choice_from_model(override: str, degree: int | None) -> str:
+    """Translate a recipe's ``model`` settings into a Model Diagnostics dropdown value."""
+    if override == "polynomial" and degree is not None:
+        return f"poly-{degree}"
+    if override == "kriging":
+        return "kriging"
+    return "auto"
 
 
 def column_values(study, col: str) -> pd.Series:

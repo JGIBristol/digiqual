@@ -27,7 +27,7 @@ from .components import (
     stage_page,
     view_tabs,
 )
-from .state import AppState, logger
+from .state import AppState, choice_from_model, logger, recipe_matches_study
 
 
 def _used_key(model):
@@ -210,7 +210,12 @@ def register(input, output, session, state: AppState):
     @reactive.effect
     @reactive.event(input.btn_run_models)
     def run_models():
-        start_fit("auto")
+        recipe = state.pending_recipe()
+        choice = "auto"
+        if recipe_matches_study(recipe, current_study()):
+            model_cfg = recipe["model"]
+            choice = choice_from_model(model_cfg["override"], model_cfg["degree"])
+        start_fit(choice)
 
     @reactive.effect
     @reactive.event(input.model_choice, ignore_init=True)

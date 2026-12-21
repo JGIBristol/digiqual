@@ -36,6 +36,7 @@ dependencies = [
     "pywebview>=5.0",
     "openpyxl>=3.1.5",
     "salib>=1.5.2",
+    "pyyaml>=6.0",
 ]
 
 [build-system]

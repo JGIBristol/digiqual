@@ -62,7 +62,8 @@ The bar under the header shows every stage with its status and a one-line summar
 2. **Choose Columns:** Select the input variables and the outcome (the signal response). By default the last column is the outcome and all the others are inputs.
 3. **Run Diagnostics:** The engine runs the five diagnostic tests (input coverage, model fit, two bootstrap-stability checks and collinearity). What each test measures and its default threshold are listed in [Sampling & Diagnostics](optimisation.qmd#sec-diagnostics). The thresholds can be changed under *Diagnostic thresholds*; doing so marks the results as out of date until you run the diagnostics again, but keeps the fitted model.
 4. **Status and remediation:** The result card shows whether all checks passed. If the coverage, model fit (CV) or bootstrap stability checks fail, it includes a **Fix it with more runs** box: set **Samples per issue** and press **Generate New Samples** to create new runs targeted at the gaps and unstable regions, then download them as `remediation_samples.csv`. Run them in your solver and upload the combined results. A collinearity failure can't be fixed by adding runs; remove or decouple the correlated inputs instead.
-5. **Views:** **Report** (test results, summary statistics and a preview of the data), **Variables** (distribution of each variable, or each input against the outcome, with any coverage gap shaded), **Coverage** (all inputs at once) and **Collinearity** (correlation heatmap with VIF values).
+5. **Load recipe (optional):** Upload a `.yaml` recipe exported from an earlier session to restore column selections, diagnostic thresholds, model choice, Model Explorer settings, and bootstrap parameters (works whether you upload the CSV or the YAML first). See [Analysis Recipes](recipes.qmd).
+6. **Views:** **Report** (test results, summary statistics and a preview of the data), **Variables** (distribution of each variable, or each input against the outcome, with any coverage gap shaded), **Coverage** (all inputs at once) and **Collinearity** (correlation heatmap with VIF values).
 
 ## Model Diagnostics {#sec-tab-model}
 
@@ -123,7 +124,9 @@ Under the table, a note for each integrated variable says what will be used: for
 
 5. **Out-of-date results:** If you change the model or explorer settings after running the bootstrap, the results are kept but marked as out of date (also in the stepper) until you run it again.
 
-6. **Export:** the export button appears once a bootstrap has run.
-    - **Excel Report:** `digiqual_pod_report.xlsx`, with sheets for the model (statistics and equation), the analysis setup, the UQ metrics, the PoD curve data and the reliability matrix.
+6. **Export:** the export buttons appear once a bootstrap has run.
+    - **Excel Report (.xlsx):** `digiqual_pod_report.xlsx`, with sheets for the model (statistics and equation), the analysis setup, the UQ metrics, the PoD curve data and the reliability matrix.
+    - **Python Script (.py):** `digiqual_analysis.py`, a standalone script using the `digiqual` API that reproduces the analysis outside the app.
+    - **Recipe (.yaml):** `digiqual_recipe.yaml`, a reloadable settings file you can archive, batch-run with `digiqual.recipe.run_recipe()`, or re-import in **Data Diagnostics**. See [Analysis Recipes](recipes.qmd).
 
 The report describes the analysis the bootstrap actually ran (model, setup, threshold and iterations), even if you have changed settings since. Target PoD and Confidence don't change the bootstrap, so the report uses the values selected when it ran: its *UQ Metrics* sheet reports that aX/Y (all combinations are in its *Reliability Matrix* sheet).

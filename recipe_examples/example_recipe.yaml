@@ -1,0 +1,39 @@
+# Example DigiQual analysis recipe (single run).
+# Relative `data.path` values are resolved against this file's directory.
+recipe_version: 1
+digiqual_version: "0.30.2"
+
+data:
+  path: sample_results.csv
+  inputs:
+    - Length
+    - Angle
+    - Noise
+  outcome: Signal
+
+diagnostics:
+  max_gap_ratio: 0.20
+  min_r2_score: 0.50
+  max_avg_cv: 0.15
+  max_max_cv: 0.30
+  max_allowed_vif: 5.0
+
+model:
+  override: auto   # "auto", "polynomial", or "kriging"
+  degree: null     # integer degree when override is "polynomial"
+
+pod:
+  plot:
+    - Length
+  integrate:
+    Angle:
+      dist: Normal   # Uniform, Normal, Lognormal, or Weibull
+      bounds: [15.0, 75.0]
+  slice:
+    Noise: 0.0
+  threshold: 10.0
+  n_threshold_points: 100
+  n_boot: 200
+  n_jobs: 1        # use -1 for parallel cores when running as a standalone script
+  target_pod: 90
+  confidence_level: 95

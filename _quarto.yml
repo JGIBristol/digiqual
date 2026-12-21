@@ -2,6 +2,7 @@ project:
   type: website
   resources:
     - "/optimise_examples/"
+    - "/recipe_examples/"
   output-dir: _site
   render:
     - "*.qmd"
@@ -56,6 +57,8 @@ website:
         contents:
           - text: "GUI Desktop Manual"
             href: docs/gui_manual.qmd
+          - text: "Analysis Recipes (YAML)"
+            href: docs/recipes.qmd
           - text: "Automated Optimisation"
             href: docs/optimisation.qmd
 
@@ -131,6 +134,7 @@ quartodoc:
         - ahat
         - plotting
         - executors
+        - recipe
 
     - title: "Settings and Acceleration"
       desc: "Default thresholds and levels shared by the library and the app, and the C++ kernels with their NumPy fallback."
