@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,7 @@ import yaml
 from . import __version__
 from .core import SimulationStudy
 from .defaults import (
+    CONFIDENCE_LEVELS,
     DEFAULT_N_BOOT,
     MAX_ALLOWED_VIF,
     MAX_AVG_CV,
@@ -54,9 +56,12 @@ def _to_plain(value: Any) -> Any:
 
 def _as_float(value: Any, name: str) -> float:
     try:
-        return float(value)
+        as_float = float(value)
     except (TypeError, ValueError) as exc:
         raise ValueError(f"{name} must be numeric, got {value!r}.") from exc
+    if not math.isfinite(as_float):
+        raise ValueError(f"{name} must be a finite number, got {value!r}.")
+    return as_float
 
 
 def _as_int(value: Any, name: str, *, minimum: int = 0) -> int:
@@ -272,14 +277,22 @@ def validate_recipe(recipe: dict[str, Any]) -> dict[str, Any]:
     n_boot = _as_int(raw_pod.get("n_boot", DEFAULT_N_BOOT), "pod.n_boot", minimum=0)
     raw_n_jobs = raw_pod.get("n_jobs", 1)
     try:
-        n_jobs = int(raw_n_jobs)
+        n_jobs_float = float(raw_n_jobs)
     except (TypeError, ValueError) as exc:
         raise ValueError(f"'pod.n_jobs' must be an integer, got {raw_n_jobs!r}.") from exc
+    if isinstance(raw_n_jobs, bool) or not n_jobs_float.is_integer():
+        raise ValueError(f"'pod.n_jobs' must be an integer, got {raw_n_jobs!r}.")
+    n_jobs = int(n_jobs_float)
     if n_jobs == 0:
         raise ValueError("'pod.n_jobs' cannot be 0 (use 1 for serial or -1 for parallel).")
 
     target_pod = _as_int(raw_pod.get("target_pod", 90), "pod.target_pod", minimum=1)
     confidence_level = _as_int(raw_pod.get("confidence_level", 95), "pod.confidence_level", minimum=1)
+    if confidence_level not in CONFIDENCE_LEVELS:
+        raise ValueError(
+            f"'pod.confidence_level' must be one of {list(CONFIDENCE_LEVELS)} "
+            f"(the levels every bootstrap computes), got {confidence_level}."
+        )
 
     normalized: dict[str, Any] = {
         "recipe_version": _as_int(recipe.get("recipe_version", RECIPE_VERSION), "recipe_version", minimum=1),
@@ -457,8 +470,11 @@ def recipe_to_script(source: str | Path | dict[str, Any]) -> str:
     Returns:
         str: Executable Python source code reproducing the analysis.
     """
-    recipe = load_recipe(source)
+    recipe, base_dir = _resolve_source(source)
     data_cfg = recipe["data"]
+    data_path = data_cfg["path"]
+    if base_dir is not None and not Path(data_path).is_absolute():
+        data_path = str(base_dir / data_path)
     diag_cfg = recipe["diagnostics"]
     model_cfg = recipe["model"]
     pod_cfg = recipe["pod"]
@@ -470,10 +486,10 @@ def recipe_to_script(source: str | Path | dict[str, Any]) -> str:
         f'"""DigiQual analysis script (generated from recipe v{recipe["recipe_version"]})."""',
         "",
         "from digiqual import SimulationStudy",
-        "from digiqual.io import read_results_csv",
     ]
     if has_non_uniform:
         lines.append("from digiqual.integration import estimate_nuisance_distribution")
+    lines.append("from digiqual.io import read_results_csv")
     if is_1d:
         lines.append("from digiqual.pod import reliability_matrix")
     lines.append("")
@@ -487,9 +503,11 @@ def recipe_to_script(source: str | Path | dict[str, Any]) -> str:
             "",
         ])
 
-    lines.extend([
+    # Everything that runs goes under a __main__ guard: on spawn-based platforms
+    # (Windows, macOS) parallel bootstrap workers re-import this script.
+    body = [
         "# 1. Load and clean simulation results (update the path if needed)",
-        f"DATA_PATH = {data_cfg['path']!r}",
+        f"DATA_PATH = {data_path!r}",
         "df = read_results_csv(DATA_PATH)",
         "",
         "study = SimulationStudy()",
@@ -518,14 +536,14 @@ def recipe_to_script(source: str | Path | dict[str, Any]) -> str:
         "",
         "# 4. Configure nuisance integration and slice values",
         "nuisance_dists = {}",
-    ])
+    ]
 
     if has_non_uniform:
-        lines.append("_source_df = study.clean_data if not study.clean_data.empty else study.data")
+        body.append("_source_df = study.clean_data if not study.clean_data.empty else study.data")
         for col, spec in pod_cfg["integrate"].items():
             if spec["dist"] == "Uniform":
                 continue
-            lines.extend([
+            body.extend([
                 "try:",
                 f"    _dist = estimate_nuisance_distribution(_source_df[{col!r}], {spec['dist']!r})",
                 "    if _dist is not None:",
@@ -535,7 +553,7 @@ def recipe_to_script(source: str | Path | dict[str, Any]) -> str:
             ])
 
     bounds = {c: tuple(s["bounds"]) for c, s in pod_cfg["integrate"].items()}
-    lines.extend([
+    body.extend([
         "",
         "pod_kwargs = dict(",
         f"    poi_col={pod_cfg['plot']!r},",
@@ -564,10 +582,12 @@ def recipe_to_script(source: str | Path | dict[str, Any]) -> str:
         ")",
     ])
     if is_1d:
-        lines.extend([
+        body.extend([
             "study.plot_pod_vs_threshold()",
             'if results.get("reliability_table"):',
             '    print(reliability_matrix(results["reliability_table"], as_text=True))',
         ])
+    lines.append('if __name__ == "__main__":')
+    lines.extend(f"    {line}" if line else "" for line in body)
     lines.append("")
     return "\n".join(lines)

@@ -82,6 +82,14 @@ def test_build_save_load_roundtrip(tmp_path):
     lambda r: r["pod"].update(slice={"Unknown": 0.0, "Noise": 0.0}),
     lambda r: r["pod"].update(n_jobs=0),
     lambda r: r["pod"].update(threshold=None),
+    lambda r: r["pod"].update(threshold=float("nan")),
+    lambda r: r["pod"].update(threshold=float("inf")),
+    lambda r: r["pod"].update(slice={"Noise": float("inf")}),
+    lambda r: r["pod"].update(integrate={"Angle": {"dist": "Uniform", "bounds": [float("nan"), 75.0]}}),
+    lambda r: r["diagnostics"].update(min_r2_score=float("nan")),
+    lambda r: r["pod"].update(confidence_level=80),
+    lambda r: r["pod"].update(n_jobs=2.5),
+    lambda r: r["pod"].update(n_jobs=float("inf")),
 ])
 def test_validate_recipe_rejects_invalid_configs(mutator):
     recipe = _sample_recipe()
@@ -140,13 +148,30 @@ def test_recipe_to_script_compiles_and_runs_end_to_end(tmp_path, monkeypatch):
     assert "estimate_nuisance_distribution" in script
     assert "generate_lhs" in script
 
+    # Imported (as spawned multiprocessing workers do), the script runs nothing
+    code = compile(script, "generated_analysis.py", "exec")
+    imported = {"__name__": "generated_analysis"}
+    exec(code, imported)
+    assert "results" not in imported and "study" not in imported
+
     # Execute the generated script non-interactively
     monkeypatch.setattr("matplotlib.pyplot.show", lambda *a, **kw: None)
-    namespace = {}
-    exec(compile(script, "generated_analysis.py", "exec"), namespace)
+    namespace = {"__name__": "__main__"}
+    exec(code, namespace)
     assert namespace["results"]["poi_cols"] == ["Length"]
     assert namespace["results"]["threshold"] == 10.0
     assert namespace["results"]["mean_model"].model_params_ == 1
+
+
+def test_recipe_to_script_resolves_relative_path_against_yaml_dir(tmp_path):
+    recipe = _sample_recipe(data_path="results.csv")
+    yaml_path = tmp_path / "recipe.yaml"
+    save_recipe(recipe, yaml_path)
+
+    script = recipe_to_script(yaml_path)
+    assert f"DATA_PATH = {str(tmp_path.resolve() / 'results.csv')!r}" in script
+    # An in-memory recipe has no folder to resolve against: the path is kept as written
+    assert "DATA_PATH = 'results.csv'" in recipe_to_script(recipe)
 
 
 def test_example_recipe_yaml_is_valid():

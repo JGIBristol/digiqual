@@ -15,6 +15,7 @@ from shiny import reactive, render, ui
 from shiny.types import SilentException
 
 from digiqual.defaults import KRIGING_MAX_SAMPLES
+from digiqual.pod import select_cv_winner
 
 from .background import TaskProgress, progress_panel, push_progress, step_states
 from .components import (
@@ -43,7 +44,9 @@ def _short_name(model):
 
 
 def _parse_choice(choice: str):
-    """'auto', 'poly-3' or 'kriging' -> (model_override, force_degree)."""
+    """'auto', 'poly-auto', 'poly-3' or 'kriging' -> (model_override, force_degree)."""
+    if choice == "poly-auto":
+        return "polynomial", None
     if choice.startswith("poly-"):
         return "polynomial", int(choice.split("-")[1])
     return choice, None
@@ -117,6 +120,11 @@ def model_choices(study) -> dict:
     winner = study.cv_winner_key
     winner_name = f"Polynomial {winner[1]}" if winner[0] == "Polynomial" else "Kriging"
     choices = {"auto": f"Auto (cross-validation pick: {winner_name})"}
+    poly_scores = {k: v for k, v in study.cv_scores_cache.items() if k[0] == "Polynomial"}
+    if poly_scores:
+        cv_se = getattr(next(iter(study.models_cache.values()), None), "cv_se_", None)
+        poly_winner = select_cv_winner(poly_scores, cv_se)
+        choices["poly-auto"] = f"Polynomial (cross-validation pick: degree {poly_winner[1]})"
     for degree in sorted(k[1] for k in study.cv_scores_cache if k[0] == "Polynomial"):
         choices[f"poly-{degree}"] = f"Polynomial, degree {degree}"
     if ("Kriging", None) in study.cv_scores_cache:

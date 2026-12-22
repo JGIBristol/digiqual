@@ -45,7 +45,7 @@ pod:
   n_boot: 200
   n_jobs: 1                  # use -1 for parallel cores in standalone Python scripts
   target_pod: 90
-  confidence_level: 95
+  confidence_level: 95       # one of 50, 90, 95 or 99 (the levels every bootstrap computes)
 ```
 
 Every input in `data.inputs` must appear in **exactly one** of `pod.plot` (1–2 columns), `pod.integrate` (0–2 columns), or `pod.slice`. An optional `design` section (`n_samples` and `ranges`) is also supported for recording Latin Hypercube designs.
@@ -63,6 +63,8 @@ script = recipe_to_script("recipe_examples/example_recipe.yaml")
 with open("my_analysis.py", "w", encoding="utf-8") as f:
     f.write(script)
 ```
+
+When compiling from a YAML file, a relative `data.path` is resolved against the recipe's folder (as `run_recipe()` does), so the script finds the CSV wherever you run it from. The generated code runs under `if __name__ == "__main__":`, which parallel bootstrapping (`n_jobs` other than 1) needs on Windows and macOS, where worker processes re-import the script.
 
 ## Batch Runs and Parameter Sweeps
 

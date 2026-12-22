@@ -102,6 +102,14 @@ class AppState:
                 self.applied_structure.set(None)
                 self.uq_result.set(None)
 
+    def rebuild_study(self, df: pd.DataFrame, inputs: list[str], outcome: str):
+        """Start a fresh study: clears every result and versions the explorer's controls."""
+        self.invalidate("data")
+        study = SimulationStudy()
+        study.add_data(df, outcome_col=outcome, input_cols=list(inputs), overwrite=True)
+        self.study_version += 1
+        self.study_instance.set(study)
+
     def bump_plots(self):
         with reactive.isolate():
             self.plot_trigger.set(self.plot_trigger() + 1)
@@ -193,8 +201,8 @@ def recipe_matches_study(recipe: dict | None, study) -> bool:
 
 def choice_from_model(override: str, degree: int | None) -> str:
     """Translate a recipe's ``model`` settings into a Model Diagnostics dropdown value."""
-    if override == "polynomial" and degree is not None:
-        return f"poly-{degree}"
+    if override == "polynomial":
+        return "poly-auto" if degree is None else f"poly-{degree}"
     if override == "kriging":
         return "kriging"
     return "auto"
@@ -278,10 +286,7 @@ def register_shared(input, output, session, state: AppState):
             state.study_instance.set(None)
             return
 
-        study = SimulationStudy()
-        study.add_data(df, outcome_col=selected_outcome, input_cols=selected_inputs, overwrite=True)
-        state.study_version += 1
-        state.study_instance.set(study)
+        state.rebuild_study(df, selected_inputs, selected_outcome)
 
     @reactive.effect
     @reactive.event(input.ui_max_gap, input.ui_min_r2, input.ui_avg_cv, input.ui_max_cv, input.ui_max_vif,

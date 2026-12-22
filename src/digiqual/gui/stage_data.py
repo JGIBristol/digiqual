@@ -11,7 +11,7 @@ from digiqual.io import clean_columns
 from digiqual.recipe import load_recipe
 
 from .components import diagnostic_failures, failure_list, largest_gap, notice, stage_page, view_tabs
-from .state import AppState, logger, recipe_matches_df
+from .state import AppState, logger, recipe_matches_df, recipe_matches_study
 
 panel = stage_page(
     "data",
@@ -134,6 +134,12 @@ def register(input, output, session, state: AppState):
                 type="message", duration=8,
             )
         elif _apply_recipe_to_controls(recipe, df):
+            # Same columns as the current study: the selectors don't change, so nothing
+            # else starts a new study. Do it here, so the previous model and explorer
+            # settings can't outlive the recipe that replaces them.
+            with reactive.isolate():
+                if recipe_matches_study(recipe, state.current_study()):
+                    state.rebuild_study(df, recipe["data"]["inputs"], recipe["data"]["outcome"])
             ui.notification_show(
                 f"Applied recipe '{file_info[0]['name']}' (columns, thresholds and bootstrap settings).",
                 type="message", duration=8,

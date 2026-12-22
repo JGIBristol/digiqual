@@ -124,7 +124,19 @@ def test_recipe_matches_df_and_choice_from_model():
     assert choice_from_model("auto", None) == "auto"
     assert choice_from_model("kriging", None) == "kriging"
     assert choice_from_model("polynomial", 3) == "poly-3"
-    assert choice_from_model("polynomial", None) == "auto"
+    assert choice_from_model("polynomial", None) == "poly-auto"
+
+
+def test_parse_choice_round_trips_recipe_model_choices():
+    from digiqual.gui.stage_model import _parse_choice
+    from digiqual.gui.state import choice_from_model
+
+    assert _parse_choice("poly-auto") == ("polynomial", None)
+    assert _parse_choice("poly-3") == ("polynomial", 3)
+    assert _parse_choice("kriging") == ("kriging", None)
+    assert _parse_choice("auto") == ("auto", None)
+    for override, degree in [("auto", None), ("kriging", None), ("polynomial", None), ("polynomial", 4)]:
+        assert _parse_choice(choice_from_model(override, degree)) == (override, degree)
 
 
 def test_recipe_matches_study_guards_mismatched_columns():
