@@ -70,6 +70,7 @@ class AppState:
         # Loaded YAML recipe (optional, for restoring settings across stages)
         self.pending_recipe = reactive.value(None)
         self.recipe_name = reactive.value(None)
+        self.recipe_version = reactive.value(0)
 
         # Bumped whenever study.plots is regenerated
         self.plot_trigger = reactive.value(0)
@@ -118,6 +119,17 @@ class AppState:
         IDs a new dataset would inherit the previous one's roles and ranges.
         """
         return f"{kind}_{self.study_version}_{col}"
+
+    def begin_recipe_import(self, recipe: dict):
+        """Reset recipe-dependent results and version explorer controls for a new recipe."""
+        with reactive.isolate():
+            self.study_version += 1
+            self.recipe_version.set(self.recipe_version() + 1)
+            self.slice_values.set({})
+            self.threshold.set(None)
+            self.applied_structure.set(None)
+            self.uq_result.set(None)
+            self.pending_recipe.set(recipe)
 
     # ---- Columns -----------------------------------------------------------
     def selected_columns(self) -> list[str]:
@@ -193,8 +205,8 @@ def recipe_matches_study(recipe: dict | None, study) -> bool:
 
 def choice_from_model(override: str, degree: int | None) -> str:
     """Translate a recipe's ``model`` settings into a Model Diagnostics dropdown value."""
-    if override == "polynomial" and degree is not None:
-        return f"poly-{degree}"
+    if override == "polynomial":
+        return f"poly-{degree}" if degree is not None else "poly-auto"
     if override == "kriging":
         return "kriging"
     return "auto"

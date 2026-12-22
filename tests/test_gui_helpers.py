@@ -110,8 +110,11 @@ def test_recipe_from_record_translates_app_snapshot():
 
 
 def test_recipe_matches_df_and_choice_from_model():
+    from types import SimpleNamespace
+
     import pandas as pd
 
+    from digiqual.gui.stage_model import _parse_choice, _recipe_fit_choice, model_choices
     from digiqual.gui.state import choice_from_model, recipe_matches_df
 
     recipe = {"data": {"inputs": ["Length", "Angle"], "outcome": "Signal"}}
@@ -124,7 +127,72 @@ def test_recipe_matches_df_and_choice_from_model():
     assert choice_from_model("auto", None) == "auto"
     assert choice_from_model("kriging", None) == "kriging"
     assert choice_from_model("polynomial", 3) == "poly-3"
-    assert choice_from_model("polynomial", None) == "auto"
+    assert choice_from_model("polynomial", None) == "poly-auto"
+    assert _parse_choice("poly-auto") == ("polynomial", None)
+    study = SimpleNamespace(inputs=["Length", "Angle"], outcome="Signal")
+    recipe = {
+        "data": {"inputs": ["Length", "Angle"], "outcome": "Signal"},
+        "model": {"override": "polynomial", "degree": 3},
+    }
+    assert _recipe_fit_choice(recipe, study, "auto") == "poly-3"
+    assert _recipe_fit_choice(recipe, study, "poly-3") is None
+    # A running B fit must not hide an imported request to restore fitted model A.
+    assert _recipe_fit_choice(recipe, study, "poly-3", "kriging") == "poly-3"
+    assert _recipe_fit_choice(recipe, study, "poly-3", "poly-3") is None
+    assert _recipe_fit_choice(recipe, SimpleNamespace(inputs=["Length"], outcome="Signal"), "auto") is None
+    choices = model_choices(SimpleNamespace(
+        cv_winner_key=("Kriging", None),
+        cv_scores_cache={("Polynomial", 1): 1.0, ("Kriging", None): 0.5},
+    ))
+    assert "poly-auto" in choices and "auto" in choices and "kriging" in choices
+
+
+def test_importing_recipe_resets_and_versions_explorer_state():
+    from shiny import reactive
+
+    from digiqual.gui.state import AppState
+
+    state = AppState(input=None)
+    state.slice_values.set({"Depth": 3.0})
+    state.threshold.set(8.0)
+    state.applied_structure.set({"plot": ["Depth"]})
+    state.uq_result.set({"results": "old"})
+    previous_id = state.col_id("role", "Depth")
+    with reactive.isolate():
+        previous_recipe_version = state.recipe_version()
+    recipe = {"pod": {"threshold": 4.0}}
+
+    state.begin_recipe_import(recipe)
+
+    with reactive.isolate():
+        assert state.pending_recipe() is recipe
+        assert state.col_id("role", "Depth") != previous_id
+        assert state.recipe_version() == previous_recipe_version + 1
+        assert state.slice_values() == {}
+        assert state.threshold() is None
+        assert state.applied_structure() is None
+        assert state.uq_result() is None
+
+
+def test_mismatched_recipe_restores_current_study_explorer_defaults():
+    from types import SimpleNamespace
+
+    from digiqual.gui.stage_explorer import _initial_explorer_values
+
+    study = SimpleNamespace(inputs=["Length", "Angle"], outcome="Signal")
+    ranges = {
+        "Length": (0.0, 4.0, 2.0, 0.1, 1),
+        "Angle": (10.0, 50.0, 30.0, 1.0, 0),
+        "Signal": (1.0, 9.0, 5.0, 0.1, 1),
+    }
+    other_recipe = {
+        "data": {"inputs": ["Length"], "outcome": "Other"},
+        "pod": {"slice": {"Length": 3.0}, "threshold": 8.0},
+    }
+
+    assert _initial_explorer_values(study, ranges, other_recipe) == (
+        {"Length": 2.0, "Angle": 30.0}, 5.0
+    )
 
 
 def test_recipe_matches_study_guards_mismatched_columns():

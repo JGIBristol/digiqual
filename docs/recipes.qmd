@@ -30,7 +30,7 @@ diagnostics:
 
 model:
   override: auto             # "auto", "polynomial", or "kriging"
-  degree: null               # integer degree when override is "polynomial"
+  degree: null               # with polynomial override: integer degree, or null for automatic selection
 
 pod:
   plot: [Length]             # 1 or 2 input columns
@@ -49,6 +49,7 @@ pod:
 ```
 
 Every input in `data.inputs` must appear in **exactly one** of `pod.plot` (1–2 columns), `pod.integrate` (0–2 columns), or `pod.slice`. An optional `design` section (`n_samples` and `ranges`) is also supported for recording Latin Hypercube designs.
+The supported confidence levels are 50, 90, 95, and 99 percent.
 
 ## Running a Recipe from Python
 
@@ -63,6 +64,8 @@ script = recipe_to_script("recipe_examples/example_recipe.yaml")
 with open("my_analysis.py", "w", encoding="utf-8") as f:
     f.write(script)
 ```
+
+For a YAML file, compilation resolves a relative data path against the recipe's directory and embeds the resulting absolute path in the script. Update that path when sharing the script with another machine. For an in-memory recipe dictionary, the data path is emitted as supplied.
 
 ## Batch Runs and Parameter Sweeps
 
