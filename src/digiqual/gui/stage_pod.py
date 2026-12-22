@@ -179,7 +179,7 @@ def register(input, output, session, state: AppState):
 
     @ui.bind_task_button(button_id="btn_run_uq")
     @reactive.extended_task
-    async def uq_task(study, config, kwargs, n_boot, n_jobs, record):
+    async def uq_task(study, config, kwargs, n_boot, n_jobs, record, recipe_version):
         def work():
             spectrum = None
             if len(config["plot"]) == 1:
@@ -189,7 +189,7 @@ def register(input, output, session, state: AppState):
                                 progress_callback=progress.on_count, **kwargs)
             return spectrum, results
         spectrum, results = await progress.run(work)
-        return study, {**record, "results": results, "spectrum": spectrum}
+        return study, {**record, "results": results, "spectrum": spectrum}, recipe_version
 
     @reactive.effect
     @reactive.event(input.btn_run_uq)
@@ -226,7 +226,8 @@ def register(input, output, session, state: AppState):
         from digiqual._parallel import resolve_n_jobs
         progress.reset(one_plotted=len(config["plot"]) == 1, n_boot=n_boot, cores=resolve_n_jobs(n_jobs))
         state.uq_running.set(True)
-        uq_task.invoke(study, config, state.pod_kwargs(config), n_boot, n_jobs, record)
+        uq_task.invoke(study, config, state.pod_kwargs(config), n_boot, n_jobs, record,
+                       state.recipe_version())
 
     @reactive.effect
     def finish_uq():
@@ -242,9 +243,9 @@ def register(input, output, session, state: AppState):
                     logger.exception("UQ failed")
                     ui.notification_show(f"Bootstrap failed: {str(e) or type(e).__name__}", type="error")
                 return
-            study, result = uq_task.result()
-            if study is not current_study():
-                return  # the data changed meanwhile
+            study, result, recipe_version = uq_task.result()
+            if study is not current_study() or recipe_version != state.recipe_version():
+                return  # the data or recipe changed meanwhile
             uq_result.set(result)
             # The explorer shows these results (with bounds) until a setting changes
             visualise(study)

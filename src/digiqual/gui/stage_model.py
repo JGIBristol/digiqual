@@ -44,12 +44,26 @@ def _short_name(model):
 
 
 def _parse_choice(choice: str):
+<<<<<<< HEAD
     """'auto', 'poly-auto', 'poly-3' or 'kriging' -> (model_override, force_degree)."""
+=======
+    """'auto', 'poly-auto', 'poly-3' or 'kriging' -> model settings."""
+>>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
     if choice == "poly-auto":
         return "polynomial", None
     if choice.startswith("poly-"):
         return "polynomial", int(choice.split("-")[1])
     return choice, None
+
+
+def _recipe_fit_choice(recipe, study, fitted_choice, in_flight_choice=None):
+    """Return the recipe model unless it is fitted or already being fitted."""
+    if not recipe_matches_study(recipe, study):
+        return None
+    choice = choice_from_model(recipe["model"]["override"], recipe["model"]["degree"])
+    if choice == in_flight_choice or (in_flight_choice is None and choice == fitted_choice):
+        return None
+    return choice
 
 
 def _summarise(study, result, choice) -> dict:
@@ -120,12 +134,19 @@ def model_choices(study) -> dict:
     winner = study.cv_winner_key
     winner_name = f"Polynomial {winner[1]}" if winner[0] == "Polynomial" else "Kriging"
     choices = {"auto": f"Auto (cross-validation pick: {winner_name})"}
+<<<<<<< HEAD
     poly_scores = {k: v for k, v in study.cv_scores_cache.items() if k[0] == "Polynomial"}
     if poly_scores:
         cv_se = getattr(next(iter(study.models_cache.values()), None), "cv_se_", None)
         poly_winner = select_cv_winner(poly_scores, cv_se)
         choices["poly-auto"] = f"Polynomial (cross-validation pick: degree {poly_winner[1]})"
     for degree in sorted(k[1] for k in study.cv_scores_cache if k[0] == "Polynomial"):
+=======
+    polynomial_degrees = sorted(k[1] for k in study.cv_scores_cache if k[0] == "Polynomial")
+    if polynomial_degrees:
+        choices["poly-auto"] = "Polynomial (automatic degree)"
+    for degree in polynomial_degrees:
+>>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
         choices[f"poly-{degree}"] = f"Polynomial, degree {degree}"
     if ("Kriging", None) in study.cv_scores_cache:
         choices["kriging"] = "Kriging (Gaussian Process)"
@@ -162,6 +183,7 @@ def register(input, output, session, state: AppState):
 
     last_choice = reactive.value(None)     # of the latest fit, for Try again
     pending_choice = reactive.value(None)  # chosen while a fit was running
+    deferred_recipe_choice = reactive.value(None)  # recipe model waiting for PoD/UQ work
 
     def sync_choice():
         """Show the fitted model in the dropdown again (after a failed or refused change)."""
@@ -189,6 +211,43 @@ def register(input, output, session, state: AppState):
         fit_task.invoke(study, choice, override, degree)
 
     @reactive.effect
+    @reactive.event(state.pending_recipe)
+    def apply_recipe_model():
+        if not recipe_matches_study(state.pending_recipe(), current_study()):
+            return
+        deferred_recipe_choice.set(None)
+        if not state.candidates_ready() and not state.fit_running():
+            return
+        current = model_fit()
+        choice = _recipe_fit_choice(
+            state.pending_recipe(), current_study(), current["choice"] if current else None,
+            last_choice() if state.fit_running() else None,
+        )
+        if state.fit_running():
+            pending_choice.set(choice)
+            return
+        if choice is None:
+            return
+        if state.pod_running() or state.uq_running():
+            deferred_recipe_choice.set(choice)
+        else:
+            start_fit(choice)
+
+    @reactive.effect
+    def apply_deferred_recipe_model():
+        choice = deferred_recipe_choice()
+        if (choice is None or not state.candidates_ready() or state.fit_running()
+                or state.pod_running() or state.uq_running()):
+            return
+        current = model_fit()
+        latest_choice = _recipe_fit_choice(
+            state.pending_recipe(), current_study(), current["choice"] if current else None
+        )
+        deferred_recipe_choice.set(None)
+        if latest_choice is not None:
+            start_fit(latest_choice)
+
+    @reactive.effect
     def finish_fit():
         status = fit_task.status()
         if status not in ("success", "error"):
@@ -212,7 +271,7 @@ def register(input, output, session, state: AppState):
             # A model chosen meanwhile is fitted next; otherwise the dropdown shows the fit
             if pending is not None and model_fit() is not None and pending != model_fit()["choice"]:
                 start_fit(pending)
-            elif status == "error":
+            else:
                 sync_choice()
 
     @reactive.effect

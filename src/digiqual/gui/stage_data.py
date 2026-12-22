@@ -114,6 +114,7 @@ def register(input, output, session, state: AppState):
         return True
 
     @reactive.effect
+    @reactive.event(input.upload_recipe)
     def read_uploaded_recipe():
         file_info = input.upload_recipe()
         if file_info is None:
@@ -125,7 +126,7 @@ def register(input, output, session, state: AppState):
             ui.notification_show(f"Could not read the recipe file: {e}", type="error", duration=10)
             return
 
-        state.pending_recipe.set(recipe)
+        state.begin_recipe_import(recipe)
         state.recipe_name.set(file_info[0]["name"])
         df = uploaded_data()
         if df is None:

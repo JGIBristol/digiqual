@@ -5,9 +5,15 @@ from digiqual.integration import estimate_nuisance_distribution
 from digiqual.io import read_results_csv
 from digiqual.pod import reliability_matrix
 
+<<<<<<< HEAD
 if __name__ == "__main__":
     # 1. Load and clean simulation results (update the path if needed)
     DATA_PATH = 'recipe_examples/sample_results.csv'
+=======
+def main():
+    # 1. Load and clean simulation results (update the path if needed)
+    DATA_PATH = 'sample_results.csv'
+>>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
     df = read_results_csv(DATA_PATH)
 
     study = SimulationStudy()
@@ -72,3 +78,10 @@ if __name__ == "__main__":
     study.plot_pod_vs_threshold()
     if results.get("reliability_table"):
         print(reliability_matrix(results["reliability_table"], as_text=True))
+<<<<<<< HEAD
+=======
+
+
+if __name__ == "__main__":
+    main()
+>>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73

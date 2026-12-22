@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from digiqual import SimulationStudy
+from digiqual.defaults import CONFIDENCE_LEVELS
 from digiqual.recipe import (
     RECIPE_VERSION,
     build_recipe,
@@ -98,6 +100,38 @@ def test_validate_recipe_rejects_invalid_configs(mutator):
         validate_recipe(recipe)
 
 
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+@pytest.mark.parametrize("field", ["threshold", "slice", "bounds", "diagnostics", "design"])
+def test_validate_recipe_rejects_nonfinite_values(value, field):
+    recipe = _sample_recipe()
+    if field == "threshold":
+        recipe["pod"]["threshold"] = value
+    elif field == "slice":
+        recipe["pod"]["slice"]["Noise"] = value
+    elif field == "bounds":
+        recipe["pod"]["integrate"]["Angle"]["bounds"][0] = value
+    elif field == "diagnostics":
+        recipe["diagnostics"]["max_gap_ratio"] = value
+    else:
+        recipe["design"] = {"n_samples": 10, "ranges": {"Length": [0, value]}}
+    with pytest.raises(ValueError, match="finite"):
+        validate_recipe(recipe)
+
+
+@pytest.mark.parametrize("level", CONFIDENCE_LEVELS)
+def test_validate_recipe_accepts_computed_confidence_levels(level):
+    recipe = _sample_recipe()
+    recipe["pod"]["confidence_level"] = level
+    assert validate_recipe(recipe)["pod"]["confidence_level"] == level
+
+
+def test_validate_recipe_rejects_unsupported_confidence_level():
+    recipe = _sample_recipe()
+    recipe["pod"]["confidence_level"] = 80
+    with pytest.raises(ValueError, match="pod.confidence_level"):
+        validate_recipe(recipe)
+
+
 def test_run_recipe_resolves_relative_path_and_populates_study(tmp_path):
     _synthetic_csv(tmp_path / "results.csv")
     recipe = _sample_recipe(data_path="results.csv")
@@ -137,17 +171,22 @@ def test_recipe_to_script_compiles_and_runs_end_to_end(tmp_path, monkeypatch):
     csv_path = tmp_path / "results.csv"
     _synthetic_csv(csv_path)
     recipe = _sample_recipe(
-        data_path=str(csv_path),
+        data_path=csv_path.name,
         design={"n_samples": 10, "ranges": {"Length": [0.5, 10.0], "Angle": [10.0, 80.0]}},
     )
-    script = recipe_to_script(recipe)
+    yaml_path = tmp_path / "recipe.yaml"
+    save_recipe(recipe, yaml_path)
+    script = recipe_to_script(yaml_path)
 
     # Valid Python syntax
     ast.parse(script)
     assert "from digiqual import SimulationStudy" in script
     assert "estimate_nuisance_distribution" in script
     assert "generate_lhs" in script
+    assert repr(str(csv_path)) in script
+    assert repr(csv_path.name) in recipe_to_script(recipe)
 
+<<<<<<< HEAD
     # Imported (as spawned multiprocessing workers do), the script runs nothing
     code = compile(script, "generated_analysis.py", "exec")
     imported = {"__name__": "generated_analysis"}
@@ -161,6 +200,30 @@ def test_recipe_to_script_compiles_and_runs_end_to_end(tmp_path, monkeypatch):
     assert namespace["results"]["poi_cols"] == ["Length"]
     assert namespace["results"]["threshold"] == 10.0
     assert namespace["results"]["mean_model"].model_params_ == 1
+=======
+    # Importing the script must not start an analysis in a spawned worker.
+    namespace = {"__name__": "generated_analysis"}
+    exec(compile(script, "generated_analysis.py", "exec"), namespace)
+    assert "main" in namespace
+    assert "study" not in namespace
+
+    # Execute the generated script as an entry point non-interactively.
+    monkeypatch.setattr("matplotlib.pyplot.show", lambda *a, **kw: None)
+    results = []
+    original_pod = SimulationStudy.pod
+
+    def capture_pod(self, *args, **kwargs):
+        result = original_pod(self, *args, **kwargs)
+        results.append(result)
+        return result
+
+    monkeypatch.setattr(SimulationStudy, "pod", capture_pod)
+    namespace = {"__name__": "__main__"}
+    exec(compile(script, "generated_analysis.py", "exec"), namespace)
+    assert results[-1]["poi_cols"] == ["Length"]
+    assert results[-1]["threshold"] == 10.0
+    assert results[-1]["mean_model"].model_params_ == 1
+>>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
 
 
 def test_recipe_to_script_resolves_relative_path_against_yaml_dir(tmp_path):
