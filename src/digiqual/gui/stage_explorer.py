@@ -25,9 +25,19 @@ from .components import (
     slider_precision,
     stage_page,
 )
-from .state import AppState, logger, read_input, visualise
+from .state import AppState, logger, read_input, recipe_matches_study, visualise
 
 ROLES = {"plot": "Plot", "integrate": "Integrate", "slice": "Slice"}
+
+
+def _initial_explorer_values(study, ranges, recipe):
+    """Choose recipe slice/threshold values or safe medians for this study."""
+    if recipe_matches_study(recipe, study):
+        slice_values = recipe["pod"]["slice"]
+        return ({col: slice_values.get(col, ranges[col][2]) for col in study.inputs},
+                recipe["pod"]["threshold"])
+    return ({col: ranges[col][2] for col in study.inputs}, ranges[study.outcome][2])
+
 
 panel = stage_page(
     "explorer",
@@ -70,19 +80,50 @@ def register(input, output, session, state: AppState):
             out[col] = (lo, hi, round(float(vals.median()), decimals), step, decimals)
         return out
 
+    def _matching_recipe(study):
+        """Return the pending recipe if its input/outcome columns match `study`."""
+        recipe = state.pending_recipe()
+        return recipe if recipe_matches_study(recipe, study) else None
+
+    def _initialize_values(study, r, recipe):
+        initial_slices, initial_threshold = _initial_explorer_values(study, r, recipe)
+        slice_values.set(initial_slices)
+        threshold.set(initial_threshold)
+
     # ── Defaults once the candidate models are fitted ───────────────────────
     @reactive.effect
     @reactive.event(state.candidates_ready)
     def init_values():
         r = ranges()
         study = current_study()
-        if not r or study is None or slice_values():
+        if not state.candidates_ready() or not r or study is None or slice_values():
             return
-        slice_values.set({col: r[col][2] for col in study.inputs})
-        threshold.set(r[study.outcome][2])
+        _initialize_values(study, r, _matching_recipe(study))
+        with reactive.isolate():
+            state.recipe_version.set(state.recipe_version() + 1)
+
+    @reactive.effect
+    @reactive.event(state.pending_recipe)
+    def init_recipe_values():
+        study = current_study()
+        r = ranges()
+        recipe = _matching_recipe(study)
+        if state.candidates_ready() and r and study is not None:
+            _initialize_values(study, r, recipe)
+            with reactive.isolate():
+                state.recipe_version.set(state.recipe_version() + 1)
 
     def _default_roles(study):
-        """Keep the roles shown before; otherwise plot the most influential input."""
+        """Keep the roles shown before; otherwise use the loaded recipe or the top Sobol input."""
+        recipe = _matching_recipe(study)
+        if recipe is not None:
+            plot_set = set(recipe["pod"]["plot"])
+            int_set = set(recipe["pod"]["integrate"])
+            return {
+                col: read_input(input, col_id("role", col))
+                or ("plot" if col in plot_set else "integrate" if col in int_set else "slice")
+                for col in study.inputs
+            }
         sobol = (model_fit() or {}).get("sobol_indices") or {}
         top = max(study.inputs, key=lambda c: sobol.get(c, 0.0)) if sobol else study.inputs[0]
         return {col: read_input(input, col_id("role", col)) or ("plot" if col == top else "slice")
@@ -103,10 +144,13 @@ def register(input, output, session, state: AppState):
         rnd = lambda v: round(v, decimals)  # noqa: E731
         exact_step = 10 ** -decimals
         with reactive.isolate():
+            recipe = _matching_recipe(current_study())
+            rec_int = (recipe["pod"]["integrate"].get(col) if recipe else None) or {}
             current = slice_values().get(col, med)
-            dist = read_input(input, col_id("dist", col), "Uniform")
-            int_lo = read_input(input, col_id("int_lo", col), rnd(lo))
-            int_hi = read_input(input, col_id("int_hi", col), rnd(hi))
+            dist = read_input(input, col_id("dist", col), rec_int.get("dist", "Uniform"))
+            rec_bounds = rec_int.get("bounds")
+            int_lo = read_input(input, col_id("int_lo", col), rec_bounds[0] if rec_bounds else rnd(lo))
+            int_hi = read_input(input, col_id("int_hi", col), rec_bounds[1] if rec_bounds else rnd(hi))
 
         def labelled(label, control, class_=""):
             return ui.div(ui.span(label, class_="small text-muted"), control, class_=f"dq-inline-field {class_}")
@@ -150,6 +194,7 @@ def register(input, output, session, state: AppState):
     @render.ui
     def explorer_setup_ui():
         """The PoD setup table: one row per input variable."""
+        _ = state.recipe_version()
         study = current_study()
         if study is None or not state.candidates_ready() or model_fit() is None:
             return ui.div()
@@ -175,6 +220,9 @@ def register(input, output, session, state: AppState):
         study = current_study()
         if study is None or not state.candidates_ready():
             return ui.p("Available once a model is chosen.", class_="small text-muted")
+        recipe_version = state.recipe_version()
+        threshold_slider_id = f"pod_threshold_{recipe_version}"
+        threshold_number_id = f"pod_threshold_num_{recipe_version}"
         r = ranges()
         with reactive.isolate():
             thresh = threshold() if threshold() is not None else r[study.outcome][2]
@@ -184,10 +232,10 @@ def register(input, output, session, state: AppState):
             ui.output_ui("explorer_model_ui"),
             _section(
                 f"Detection threshold ({study.outcome})",
-                ui.input_slider("pod_threshold", None, min=round(o_lo, o_dec), max=round(o_hi, o_dec),
+                ui.input_slider(threshold_slider_id, None, min=round(o_lo, o_dec), max=round(o_hi, o_dec),
                                 value=round(thresh, o_dec), step=o_step, ticks=False, width="100%"),
                 ui.div(ui.span("Value", class_="small text-muted"),
-                       ui.input_numeric("pod_threshold_num", None, value=round(thresh, o_dec),
+                       ui.input_numeric(threshold_number_id, None, value=round(thresh, o_dec),
                                         min=round(o_lo, o_dec), max=round(o_hi, o_dec), step=10 ** -o_dec),
                        class_="dq-inline-field"),
             ),
@@ -340,10 +388,13 @@ def register(input, output, session, state: AppState):
         r = ranges()
         if study is None or not r:
             return
-        read_input(input, "pod_threshold")
-        read_input(input, "pod_threshold_num")
+        recipe_version = state.recipe_version()
+        slider_id = f"pod_threshold_{recipe_version}"
+        number_id = f"pod_threshold_num_{recipe_version}"
+        read_input(input, slider_id)
+        read_input(input, number_id)
         with reactive.isolate():
-            _sync("pod_threshold", "pod_threshold_num", threshold.get, threshold.set, r[study.outcome])
+            _sync(slider_id, number_id, threshold.get, threshold.set, r[study.outcome])
 
     # ── PoD computation ─────────────────────────────────────────────────────
     # Update PoD runs in a worker thread (an extended task), so the page stays live and
@@ -352,13 +403,13 @@ def register(input, output, session, state: AppState):
 
     @ui.bind_task_button(button_id="btn_update_pod")
     @reactive.extended_task
-    async def pod_task(study, config, kwargs):
+    async def pod_task(study, config, kwargs, recipe_version):
         def work():
             # Spectrum first (it runs pod() at the median threshold), then the chosen threshold
             study.compute_pod_spectrum(n_threshold_points=N_THRESHOLD_POINTS, **kwargs)
             study.pod(threshold=config["threshold"], n_boot=0, **kwargs)
         await progress.run(work)
-        return study, config
+        return study, config, recipe_version
 
     @reactive.effect
     @reactive.event(input.btn_update_pod)
@@ -376,7 +427,7 @@ def register(input, output, session, state: AppState):
             return
         progress.reset(integrated=list(config["integrate"]))
         state.pod_running.set(True)
-        pod_task.invoke(study, config, state.pod_kwargs(config))
+        pod_task.invoke(study, config, state.pod_kwargs(config), state.recipe_version())
 
     @reactive.effect
     def finish_pod():
@@ -392,9 +443,9 @@ def register(input, output, session, state: AppState):
                     logger.exception("PoD update failed")
                     ui.notification_show(f"PoD failed: {str(e) or type(e).__name__}", type="error")
                 return
-            study, config = pod_task.result()
-            if study is not current_study():
-                return  # the data changed meanwhile
+            study, config, recipe_version = pod_task.result()
+            if study is not current_study() or recipe_version != state.recipe_version():
+                return  # the data or recipe changed meanwhile
             visualise(study)
             applied_structure.set(state.structure(config))
             state.bump_plots()

@@ -11,8 +11,20 @@ from faicons import icon_svg
 from shiny import reactive, render, ui
 from shiny.types import SilentException
 
-from digiqual.defaults import CONFIDENCE_LEVELS, DEFAULT_N_BOOT, N_THRESHOLD_POINTS, TARGET_PODS
+from digiqual.core import model_key_args
+from digiqual.defaults import (
+    CONFIDENCE_LEVELS,
+    DEFAULT_N_BOOT,
+    MAX_ALLOWED_VIF,
+    MAX_AVG_CV,
+    MAX_GAP_RATIO,
+    MAX_MAX_CV,
+    MIN_R2_SCORE,
+    N_THRESHOLD_POINTS,
+    TARGET_PODS,
+)
 from digiqual.pod import reliability_matrix
+from digiqual.recipe import build_recipe, dumps_recipe, recipe_to_script
 
 from .background import TaskProgress, progress_panel, push_progress
 from .components import (
@@ -39,6 +51,44 @@ def parse_n_boot(value) -> int | None:
     if not np.isfinite(n) or n != int(n) or n < MIN_N_BOOT:
         return None
     return int(n)
+
+
+_DIAG_KEYS = (
+    ("ui_max_gap", "max_gap_ratio", MAX_GAP_RATIO),
+    ("ui_min_r2", "min_r2_score", MIN_R2_SCORE),
+    ("ui_avg_cv", "max_avg_cv", MAX_AVG_CV),
+    ("ui_max_cv", "max_max_cv", MAX_MAX_CV),
+    ("ui_max_vif", "max_allowed_vif", MAX_ALLOWED_VIF),
+)
+
+
+def recipe_from_record(record: dict) -> dict:
+    """Build a validated analysis recipe dict from a PoD Analysis run `record`."""
+    config = record["config"]
+    settings = record["settings"]
+    raw_thresholds = settings.get("thresholds") or {}
+    diagnostics = {
+        recipe_key: default if raw_thresholds.get(ui_key) is None else raw_thresholds[ui_key]
+        for ui_key, recipe_key, default in _DIAG_KEYS
+    }
+    override, degree = model_key_args(config["model"])
+    return build_recipe(
+        data_path=settings.get("csv_name") or "results.csv",
+        inputs=settings["inputs"],
+        outcome=settings["outcome"],
+        plot=config["plot"],
+        integrate=config["integrate"],
+        slice_values=config["slice"],
+        threshold=config["threshold"],
+        diagnostics=diagnostics,
+        model_override=override,
+        force_degree=degree,
+        n_threshold_points=N_THRESHOLD_POINTS,
+        n_boot=settings["n_boot"],
+        n_jobs=settings["n_jobs"],
+        target_pod=settings["target"],
+        confidence_level=settings["conf"],
+    )
 
 
 def uq_metrics(res: dict, target: int, conf: int) -> dict:
@@ -129,7 +179,7 @@ def register(input, output, session, state: AppState):
 
     @ui.bind_task_button(button_id="btn_run_uq")
     @reactive.extended_task
-    async def uq_task(study, config, kwargs, n_boot, n_jobs, record):
+    async def uq_task(study, config, kwargs, n_boot, n_jobs, record, recipe_version):
         def work():
             spectrum = None
             if len(config["plot"]) == 1:
@@ -139,7 +189,7 @@ def register(input, output, session, state: AppState):
                                 progress_callback=progress.on_count, **kwargs)
             return spectrum, results
         spectrum, results = await progress.run(work)
-        return study, {**record, "results": results, "spectrum": spectrum}
+        return study, {**record, "results": results, "spectrum": spectrum}, recipe_version
 
     @reactive.effect
     @reactive.event(input.btn_run_uq)
@@ -176,7 +226,8 @@ def register(input, output, session, state: AppState):
         from digiqual._parallel import resolve_n_jobs
         progress.reset(one_plotted=len(config["plot"]) == 1, n_boot=n_boot, cores=resolve_n_jobs(n_jobs))
         state.uq_running.set(True)
-        uq_task.invoke(study, config, state.pod_kwargs(config), n_boot, n_jobs, record)
+        uq_task.invoke(study, config, state.pod_kwargs(config), n_boot, n_jobs, record,
+                       state.recipe_version())
 
     @reactive.effect
     def finish_uq():
@@ -192,9 +243,9 @@ def register(input, output, session, state: AppState):
                     logger.exception("UQ failed")
                     ui.notification_show(f"Bootstrap failed: {str(e) or type(e).__name__}", type="error")
                 return
-            study, result = uq_task.result()
-            if study is not current_study():
-                return  # the data changed meanwhile
+            study, result, recipe_version = uq_task.result()
+            if study is not current_study() or recipe_version != state.recipe_version():
+                return  # the data or recipe changed meanwhile
             uq_result.set(result)
             # The explorer shows these results (with bounds) until a setting changes
             visualise(study)
@@ -279,9 +330,17 @@ def register(input, output, session, state: AppState):
                         ui.output_data_frame("uq_stats_table")),
                 ui.card(
                     ui.card_header("Export"),
-                    ui.download_button("download_excel_report", "Excel Report", class_="btn-success w-100",
+                    ui.download_button("download_excel_report", "Excel Report (.xlsx)", class_="btn-success w-100 mb-2",
                                        icon=icon_svg("file-excel")),
-                    ui.p("The report holds the model, setup, metrics, curve data and reliability matrix.",
+                    ui.layout_columns(
+                        ui.download_button("download_python_script", "Python Script (.py)",
+                                           class_="btn-outline-primary w-100", icon=icon_svg("code")),
+                        ui.download_button("download_recipe_yaml", "Recipe (.yaml)",
+                                           class_="btn-outline-secondary w-100", icon=icon_svg("file-code")),
+                        col_widths=[6, 6], gap="8px"
+                    ),
+                    ui.p("Excel holds the metrics and curve data. The Python script and YAML recipe "
+                         "reproduce this analysis outside the app.",
                          class_="small text-muted mt-2 mb-0"),
                 ),
                 col_widths=[7, 5]
@@ -360,3 +419,17 @@ def register(input, output, session, state: AppState):
                     df_matrix = df_matrix.where(df_matrix.notna(), "Not Reached")
                     df_matrix.to_excel(writer, sheet_name="Reliability Matrix", index=False)
         yield output.getvalue()
+
+    @render.download(filename="digiqual_recipe.yaml")
+    def download_recipe_yaml():
+        """YAML recipe capturing this bootstrap run's exact analysis settings."""
+        uq = uq_result()
+        if uq is not None:
+            yield dumps_recipe(recipe_from_record(uq)).encode("utf-8")
+
+    @render.download(filename="digiqual_analysis.py")
+    def download_python_script():
+        """Standalone Python script reproducing this bootstrap run with digiqual."""
+        uq = uq_result()
+        if uq is not None:
+            yield recipe_to_script(recipe_from_record(uq)).encode("utf-8")

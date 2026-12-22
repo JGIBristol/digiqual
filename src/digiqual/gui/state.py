@@ -67,6 +67,11 @@ class AppState:
         # PoD Analysis: the last bootstrap, {"config", "fit", "settings", "results", "spectrum"}
         self.uq_result = reactive.value(None)
 
+        # Loaded YAML recipe (optional, for restoring settings across stages)
+        self.pending_recipe = reactive.value(None)
+        self.recipe_name = reactive.value(None)
+        self.recipe_version = reactive.value(0)
+
         # Bumped whenever study.plots is regenerated
         self.plot_trigger = reactive.value(0)
 
@@ -98,6 +103,14 @@ class AppState:
                 self.applied_structure.set(None)
                 self.uq_result.set(None)
 
+    def rebuild_study(self, df: pd.DataFrame, inputs: list[str], outcome: str):
+        """Start a fresh study: clears every result and versions the explorer's controls."""
+        self.invalidate("data")
+        study = SimulationStudy()
+        study.add_data(df, outcome_col=outcome, input_cols=list(inputs), overwrite=True)
+        self.study_version += 1
+        self.study_instance.set(study)
+
     def bump_plots(self):
         with reactive.isolate():
             self.plot_trigger.set(self.plot_trigger() + 1)
@@ -114,6 +127,17 @@ class AppState:
         IDs a new dataset would inherit the previous one's roles and ranges.
         """
         return f"{kind}_{self.study_version}_{col}"
+
+    def begin_recipe_import(self, recipe: dict):
+        """Reset recipe-dependent results and version explorer controls for a new recipe."""
+        with reactive.isolate():
+            self.study_version += 1
+            self.recipe_version.set(self.recipe_version() + 1)
+            self.slice_values.set({})
+            self.threshold.set(None)
+            self.applied_structure.set(None)
+            self.uq_result.set(None)
+            self.pending_recipe.set(recipe)
 
     # ---- Columns -----------------------------------------------------------
     def selected_columns(self) -> list[str]:
@@ -168,6 +192,36 @@ class AppState:
     def pod_kwargs(self, config: dict) -> dict:
         """`study.pod()` arguments for a config (see `analysis_kwargs`)."""
         return analysis_kwargs(self.current_study(), config)
+
+
+def recipe_matches_df(recipe: dict, df: pd.DataFrame) -> tuple[bool, list[str]]:
+    """Return ``(True, [])`` if all columns required by `recipe` exist in `df`."""
+    required = list(recipe["data"]["inputs"]) + [recipe["data"]["outcome"]]
+    missing = [c for c in required if c not in df.columns]
+    return (len(missing) == 0), missing
+
+
+def recipe_matches_study(recipe: dict | None, study) -> bool:
+    """Return True if `recipe`'s inputs and outcome match `study`."""
+    if recipe is None or study is None:
+        return False
+    return (
+        set(recipe["data"]["inputs"]) == set(study.inputs)
+        and recipe["data"]["outcome"] == study.outcome
+    )
+
+
+def choice_from_model(override: str, degree: int | None) -> str:
+    """Translate a recipe's ``model`` settings into a Model Diagnostics dropdown value."""
+    if override == "polynomial":
+<<<<<<< HEAD
+        return "poly-auto" if degree is None else f"poly-{degree}"
+=======
+        return f"poly-{degree}" if degree is not None else "poly-auto"
+>>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
+    if override == "kriging":
+        return "kriging"
+    return "auto"
 
 
 def column_values(study, col: str) -> pd.Series:
@@ -248,10 +302,7 @@ def register_shared(input, output, session, state: AppState):
             state.study_instance.set(None)
             return
 
-        study = SimulationStudy()
-        study.add_data(df, outcome_col=selected_outcome, input_cols=selected_inputs, overwrite=True)
-        state.study_version += 1
-        state.study_instance.set(study)
+        state.rebuild_study(df, selected_inputs, selected_outcome)
 
     @reactive.effect
     @reactive.event(input.ui_max_gap, input.ui_min_r2, input.ui_avg_cv, input.ui_max_cv, input.ui_max_vif,

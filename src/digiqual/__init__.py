@@ -29,6 +29,7 @@ from . import (  # noqa: E402
     io,
     plotting,
     pod,
+    recipe,
     sampling,
 )
 from .core import SimulationStudy  # noqa: E402
@@ -64,5 +65,6 @@ __all__ = [
     "integration",
     "io",
     "executors",
-    "ahat"
+    "ahat",
+    "recipe",
 ]

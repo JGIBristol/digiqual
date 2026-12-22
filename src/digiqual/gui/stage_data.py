@@ -8,9 +8,10 @@ from shiny.types import SilentException
 
 from digiqual.defaults import MAX_ALLOWED_VIF, MAX_AVG_CV, MAX_GAP_RATIO, MAX_MAX_CV, MIN_R2_SCORE
 from digiqual.io import clean_columns
+from digiqual.recipe import load_recipe
 
 from .components import diagnostic_failures, failure_list, largest_gap, notice, stage_page, view_tabs
-from .state import AppState, logger
+from .state import AppState, logger, recipe_matches_df, recipe_matches_study
 
 panel = stage_page(
     "data",
@@ -32,6 +33,9 @@ panel = stage_page(
         ),
         ui.input_task_button("btn_run_diagnostics", "Run Diagnostics", class_="btn-primary w-100",
                              icon=icon_svg("stethoscope")),
+        ui.hr(),
+        ui.input_file("upload_recipe", "Load recipe (optional .yaml)", accept=[".yaml", ".yml"], multiple=False),
+        ui.output_ui("recipe_status_ui"),
     ],
     ui.output_ui("validation_status"),
     ui.output_ui("viz_content"),
@@ -73,6 +77,98 @@ def register(input, output, session, state: AppState):
             ui.notification_show(f"Could not read the CSV file: {e}", type="error", duration=10)
             uploaded_data.set(None)
 
+    def _apply_recipe_to_controls(recipe: dict, df: pd.DataFrame) -> bool:
+        """Apply recipe columns, diagnostic thresholds and bootstrap settings if columns match."""
+        ok, missing = recipe_matches_df(recipe, df)
+        if not ok:
+            ui.notification_show(
+                f"Recipe loaded, but uploaded CSV is missing column(s): {', '.join(missing)}.",
+                type="warning", duration=10,
+            )
+            return False
+
+        cols = list(df.columns)
+        ui.update_selectize("input_cols", choices=cols, selected=list(recipe["data"]["inputs"]))
+        ui.update_selectize("outcome_col", choices=cols, selected=recipe["data"]["outcome"])
+
+        diag = recipe["diagnostics"]
+        ui.update_numeric("ui_max_gap", value=diag["max_gap_ratio"])
+        ui.update_numeric("ui_min_r2", value=diag["min_r2_score"])
+        ui.update_numeric("ui_avg_cv", value=diag["max_avg_cv"])
+        ui.update_numeric("ui_max_cv", value=diag["max_max_cv"])
+        ui.update_numeric("ui_max_vif", value=diag["max_allowed_vif"])
+
+        pod_cfg = recipe["pod"]
+        if pod_cfg["n_boot"] >= 10:
+            ui.update_numeric("pod_n_boot", value=pod_cfg["n_boot"])
+        if pod_cfg["n_jobs"] not in (1, -1):
+            ui.notification_show(
+                f"Recipe requests n_jobs={pod_cfg['n_jobs']}, but the GUI supports only "
+                "serial or automatic parallel execution. Parallel compute will use "
+                "all CPU cores except two (at least one), not the recipe's worker limit.",
+                type="warning", duration=10,
+            )
+        ui.update_checkbox("pod_parallel", value=pod_cfg["n_jobs"] != 1)
+        ui.update_select("pod_target_val", selected=str(pod_cfg["target_pod"]))
+        ui.update_select("pod_conf_val", selected=str(pod_cfg["confidence_level"]))
+        return True
+
+    @reactive.effect
+    @reactive.event(input.upload_recipe)
+    def read_uploaded_recipe():
+        file_info = input.upload_recipe()
+        if file_info is None:
+            return
+        try:
+            recipe = load_recipe(file_info[0]["datapath"])
+        except Exception as e:
+            logger.exception("Recipe upload failed")
+            ui.notification_show(f"Could not read the recipe file: {e}", type="error", duration=10)
+            return
+
+        state.begin_recipe_import(recipe)
+        state.recipe_name.set(file_info[0]["name"])
+        df = uploaded_data()
+        if df is None:
+            ui.notification_show(
+                f"Recipe '{file_info[0]['name']}' loaded. Upload '{recipe['data']['path']}' to apply it.",
+                type="message", duration=8,
+            )
+        elif _apply_recipe_to_controls(recipe, df):
+            # Same columns as the current study: the selectors don't change, so nothing
+            # else starts a new study. Do it here, so the previous model and explorer
+            # settings can't outlive the recipe that replaces them.
+            with reactive.isolate():
+                if recipe_matches_study(recipe, state.current_study()):
+                    state.rebuild_study(df, recipe["data"]["inputs"], recipe["data"]["outcome"])
+            ui.notification_show(
+                f"Applied recipe '{file_info[0]['name']}' (columns, thresholds and bootstrap settings).",
+                type="message", duration=8,
+            )
+
+    @render.ui
+    def recipe_status_ui():
+        recipe = state.pending_recipe()
+        if recipe is None:
+            return ui.div()
+        name = state.recipe_name() or "recipe.yaml"
+        df = uploaded_data()
+        if df is None:
+            return ui.p(
+                icon_svg("file-code"), f" {name} loaded — upload '{recipe['data']['path']}' to apply.",
+                class_="small text-muted mb-0",
+            )
+        ok, missing = recipe_matches_df(recipe, df)
+        if not ok:
+            return ui.p(
+                icon_svg("triangle-exclamation"), f" {name}: missing {', '.join(missing)}.",
+                class_="small text-warning-emphasis mb-0",
+            )
+        return ui.p(
+            icon_svg("circle-check"), f" {name} loaded.",
+            class_="small text-success mb-0",
+        )
+
     @reactive.effect
     @reactive.event(uploaded_data)
     def initialize_column_selectors():
@@ -80,6 +176,10 @@ def register(input, output, session, state: AppState):
         if df is None:
             ui.update_selectize("input_cols", choices=[])
             ui.update_selectize("outcome_col", choices=[])
+            return
+
+        recipe = state.pending_recipe()
+        if recipe is not None and _apply_recipe_to_controls(recipe, df):
             return
 
         cols = list(df.columns)

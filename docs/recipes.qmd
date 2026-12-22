@@ -1,0 +1,104 @@
+---
+title: "Analysis Recipes (YAML & Scripts)"
+---
+
+A **DigiQual recipe** is a small, human-readable YAML file that describes a single analysis: the CSV file and columns, diagnostic thresholds, surrogate model choice, Model Explorer roles/integration/slices, and bootstrap settings.
+
+Recipes bridge the Shiny GUI and Python:
+
+- **GUI → YAML / Python:** In **PoD Analysis → Export**, download `digiqual_recipe.yaml` (to archive, share, or re-open later) or `digiqual_analysis.py` (a standalone script using the `digiqual` API).
+- **YAML → GUI:** In **Data Diagnostics**, upload a `.yaml` recipe alongside your CSV (in either order) to restore column selections, diagnostic thresholds, model choice, Model Explorer roles/ranges/slices/threshold, and bootstrap settings.
+- **YAML → Python:** Run a recipe directly with `digiqual.recipe.run_recipe()`, or compile it to editable Python code with `digiqual.recipe.recipe_to_script()`.
+
+## Example Recipe
+
+```yaml
+recipe_version: 1
+digiqual_version: "0.30.2"
+
+data:
+  path: sample_results.csv   # relative paths resolve against the YAML file's folder
+  inputs: [Length, Angle, Noise]
+  outcome: Signal
+
+diagnostics:
+  max_gap_ratio: 0.20
+  min_r2_score: 0.50
+  max_avg_cv: 0.15
+  max_max_cv: 0.30
+  max_allowed_vif: 5.0
+
+model:
+  override: auto             # "auto", "polynomial", or "kriging"
+  degree: null               # with polynomial override: integer degree, or null for automatic selection
+
+pod:
+  plot: [Length]             # 1 or 2 input columns
+  integrate:
+    Angle:
+      dist: Normal           # Uniform, Normal, Lognormal, or Weibull
+      bounds: [15.0, 75.0]
+  slice:
+    Noise: 0.0
+  threshold: 10.0
+  n_threshold_points: 100
+  n_boot: 200
+  n_jobs: 1                  # use -1 for parallel cores in standalone Python scripts
+  target_pod: 90
+  confidence_level: 95       # one of 50, 90, 95 or 99 (the levels every bootstrap computes)
+```
+
+Every input in `data.inputs` must appear in **exactly one** of `pod.plot` (1–2 columns), `pod.integrate` (0–2 columns), or `pod.slice`. An optional `design` section (`n_samples` and `ranges`) is also supported for recording Latin Hypercube designs.
+The supported confidence levels are 50, 90, 95, and 99 percent.
+
+## Running a Recipe from Python
+
+```python
+from digiqual.recipe import load_recipe, recipe_to_script, run_recipe
+
+# Execute the full pipeline and return the populated SimulationStudy
+study = run_recipe("recipe_examples/example_recipe.yaml")
+
+# Generate a standalone, editable Python script from the same recipe
+script = recipe_to_script("recipe_examples/example_recipe.yaml")
+with open("my_analysis.py", "w", encoding="utf-8") as f:
+    f.write(script)
+```
+
+<<<<<<< HEAD
+When compiling from a YAML file, a relative `data.path` is resolved against the recipe's folder (as `run_recipe()` does), so the script finds the CSV wherever you run it from. The generated code runs under `if __name__ == "__main__":`, which parallel bootstrapping (`n_jobs` other than 1) needs on Windows and macOS, where worker processes re-import the script.
+=======
+For a YAML file, compilation resolves a relative data path against the recipe's directory and embeds the resulting absolute path in the script. Update that path when sharing the script with another machine. For an in-memory recipe dictionary, the data path is emitted as supplied.
+>>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
+
+## Batch Runs and Parameter Sweeps
+
+Recipes intentionally represent **one** reproducible analysis. To run sweeps across multiple thresholds, models, or CSV files, load the recipe once and loop in Python:
+
+```python
+from pathlib import Path
+
+recipe_path = Path("recipe_examples/example_recipe.yaml")
+base = load_recipe(recipe_path)
+base["data"]["path"] = str(recipe_path.parent / base["data"]["path"])
+
+for threshold in (8.0, 10.0, 12.0):
+    cfg = {**base, "pod": {**base["pod"], "threshold": threshold}}
+    study = run_recipe(cfg, run_diagnostics=False)
+    print(threshold, study.pod_results["reliability_table"].get((90, 95)))
+```
+
+See the runnable files in `recipe_examples/`:
+
+- `recipe_examples/example_recipe.yaml`
+- `recipe_examples/run_recipe_demo.py`
+
+## Round-Tripping with the GUI
+
+1. **Export from the GUI:** Run a bootstrap in **PoD Analysis**, then click **Recipe (.yaml)** or **Python Script (.py)** in the **Export** card. Because browsers do not expose full local file paths, `data.path` defaults to the uploaded filename—adjust it if your CSV lives elsewhere.
+2. **Import into the GUI:** On **Data Diagnostics**, use **Load recipe (optional .yaml)**. You can upload the CSV and YAML in either order:
+   - Column selections, diagnostic thresholds, and bootstrap settings apply immediately once a matching CSV is loaded.
+   - When you click **Run models** on **Model Diagnostics**, the recipe's model choice is used automatically.
+   - When **Model Explorer** opens, variable roles, nuisance distributions/bounds, slice values, and the detection threshold are pre-filled from the recipe.
+
+If a non-uniform nuisance distribution cannot be fitted to the data (for example `Lognormal` on negative values), both the GUI and `run_recipe()` log a warning and fall back to `Uniform`.

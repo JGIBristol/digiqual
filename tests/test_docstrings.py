@@ -16,7 +16,7 @@ import pytest
 
 API_MODULES = [
     "core", "sampling", "diagnostics", "adaptive", "pod", "integration", "ahat",
-    "plotting", "executors", "io", "cpp_fallback", "defaults",
+    "plotting", "executors", "io", "recipe", "cpp_fallback", "defaults",
 ]
 
 _SECTION = re.compile(r"^(\w[\w ]*):\s*$")
