@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../docs/optimisation.html" rel="next">
+<link href="../docs/recipes.html" rel="next">
 <link href="../docs/gui.html" rel="prev">
 <link href="../docs/www/favicon.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
@@ -214,6 +214,12 @@ window.Quarto = {
   <div class="sidebar-item-container"> 
   <a href="../docs/gui_manual.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text">GUI Desktop Manual</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/recipes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis Recipes (YAML)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -426,6 +432,7 @@ window.Quarto = {
 <li><p><strong>Choose Columns:</strong> Select the input variables and the outcome (the signal response). By default the last column is the outcome and all the others are inputs.</p></li>
 <li><p><strong>Run Diagnostics:</strong> The engine runs the five diagnostic tests (input coverage, model fit, two bootstrap-stability checks and collinearity). What each test measures and its default threshold are listed in <a href="../docs/optimisation.html#sec-diagnostics">Sampling &amp; Diagnostics</a>. The thresholds can be changed under <em>Diagnostic thresholds</em>; doing so marks the results as out of date until you run the diagnostics again, but keeps the fitted model.</p></li>
 <li><p><strong>Status and remediation:</strong> The result card shows whether all checks passed. If the coverage, model fit (CV) or bootstrap stability checks fail, it includes a <strong>Fix it with more runs</strong> box: set <strong>Samples per issue</strong> and press <strong>Generate New Samples</strong> to create new runs targeted at the gaps and unstable regions, then download them as <code>remediation_samples.csv</code>. Run them in your solver and upload the combined results. A collinearity failure can’t be fixed by adding runs; remove or decouple the correlated inputs instead.</p></li>
+<li><p><strong>Load recipe (optional):</strong> Upload a <code>.yaml</code> recipe exported from an earlier session to restore column selections, diagnostic thresholds, model choice, Model Explorer settings, and bootstrap parameters (works whether you upload the CSV or the YAML first). See <a href="../docs/recipes.html">Analysis Recipes</a>.</p></li>
 <li><p><strong>Views:</strong> <strong>Report</strong> (test results, summary statistics and a preview of the data), <strong>Variables</strong> (distribution of each variable, or each input against the outcome, with any coverage gap shaded), <strong>Coverage</strong> (all inputs at once) and <strong>Collinearity</strong> (correlation heatmap with VIF values).</p></li>
 </ol>
 </section>
@@ -444,7 +451,7 @@ window.Quarto = {
 </section>
 <section id="sidebar" class="level3" data-number="4.2">
 <h3 data-number="4.2" class="anchored" data-anchor-id="sidebar"><span class="header-section-number">4.2</span> Sidebar</h3>
-<p>The <strong>Model</strong> dropdown starts at “Auto”, which picks the simplest model within one standard error of the best (<a href="../docs/generalised_pod.html#sec-model-selection">how the choice is made</a>). Pick any other candidate instead. The candidates are already cross-validated and fitted, but the chosen model still needs its scatter model and Sobol indices, so the change runs in the background with a <em>Fitting the chosen model</em> progress panel (quicker for a model you have used before). A choice made while a fit is running is applied when that fit finishes. Below it are the model’s cross-validated <span class="math inline">\(R^2\)</span> (green if it passes the threshold from Data Diagnostics) and the <strong>parameter sensitivity</strong>: total-order Sobol indices, including interactions.</p>
+<p>The <strong>Model</strong> dropdown starts at “Auto”, which picks the simplest model within one standard error of the best (<a href="../docs/generalised_pod.html#sec-model-selection">how the choice is made</a>). Pick any other candidate instead, including <strong>Polynomial (automatic degree)</strong> to apply that rule among polynomial candidates only. The candidates are already cross-validated and fitted, but the chosen model still needs its scatter model and Sobol indices, so the change runs in the background with a <em>Fitting the chosen model</em> progress panel (quicker for a model you have used before). A choice made while a fit is running is applied when that fit finishes. Below it are the model’s cross-validated <span class="math inline">\(R^2\)</span> (green if it passes the threshold from Data Diagnostics) and the <strong>parameter sensitivity</strong>: total-order Sobol indices, including interactions.</p>
 </section>
 <section id="views" class="level3" data-number="4.3">
 <h3 data-number="4.3" class="anchored" data-anchor-id="views"><span class="header-section-number">4.3</span> Views</h3>
@@ -509,9 +516,11 @@ window.Quarto = {
 <li><p><strong>Reliability targets:</strong> Choose a <strong>Target PoD (%)</strong> (50, 90, 95, 99) and a <strong>Confidence (%)</strong> (50, 90, 95, 99) to annotate the curve with the matching sizing point (e.g., <code>a90/95</code>). Changing them does not rerun the bootstrap.</p></li>
 <li><p><strong>Results:</strong> the PoD curve with confidence bounds, PoD against the detection threshold, the <strong>Reliability Index Matrix</strong> (aX/Y for every combination of Target PoD and Confidence Level) and the selected metric. With two plotted variables the PoD is a surface, so there are no aX/Y sizes or PoD-vs-threshold plot: you get the PoD surface and a <strong>Run Summary</strong> card instead. After a bootstrap the Model Explorer plots also show the confidence bounds, until a slice, the threshold or another setting changes.</p></li>
 <li><p><strong>Out-of-date results:</strong> If you change the model or explorer settings after running the bootstrap, the results are kept but marked as out of date (also in the stepper) until you run it again.</p></li>
-<li><p><strong>Export:</strong> the export button appears once a bootstrap has run.</p>
+<li><p><strong>Export:</strong> the export buttons appear once a bootstrap has run.</p>
 <ul>
-<li><strong>Excel Report:</strong> <code>digiqual_pod_report.xlsx</code>, with sheets for the model (statistics and equation), the analysis setup, the UQ metrics, the PoD curve data and the reliability matrix.</li>
+<li><strong>Excel Report (.xlsx):</strong> <code>digiqual_pod_report.xlsx</code>, with sheets for the model (statistics and equation), the analysis setup, the UQ metrics, the PoD curve data and the reliability matrix.</li>
+<li><strong>Python Script (.py):</strong> <code>digiqual_analysis.py</code>, a standalone script using the <code>digiqual</code> API that reproduces the analysis outside the app.</li>
+<li><strong>Recipe (.yaml):</strong> <code>digiqual_recipe.yaml</code>, a reloadable settings file you can archive, batch-run with <code>digiqual.recipe.run_recipe()</code>, or re-import in <strong>Data Diagnostics</strong>. See <a href="../docs/recipes.html">Analysis Recipes</a>.</li>
 </ul></li>
 </ol>
 <p>The report describes the analysis the bootstrap actually ran (model, setup, threshold and iterations), even if you have changed settings since. Target PoD and Confidence don’t change the bootstrap, so the report uses the values selected when it ran: its <em>UQ Metrics</em> sheet reports that aX/Y (all combinations are in its <em>Reliability Matrix</em> sheet).</p>
@@ -927,8 +936,8 @@ window.Quarto = {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../docs/optimisation.html" class="pagination-link" aria-label="Automated Optimisation">
-        <span class="nav-page-text">Automated Optimisation</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../docs/recipes.html" class="pagination-link" aria-label="Analysis Recipes (YAML)">
+        <span class="nav-page-text">Analysis Recipes (YAML)</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
