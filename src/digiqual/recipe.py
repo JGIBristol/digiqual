@@ -56,21 +56,12 @@ def _to_plain(value: Any) -> Any:
 
 def _as_float(value: Any, name: str) -> float:
     try:
-<<<<<<< HEAD
         as_float = float(value)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError(f"{name} must be numeric, got {value!r}.") from exc
     if not math.isfinite(as_float):
         raise ValueError(f"{name} must be a finite number, got {value!r}.")
     return as_float
-=======
-        result = float(value)
-    except (TypeError, ValueError, OverflowError) as exc:
-        raise ValueError(f"{name} must be numeric, got {value!r}.") from exc
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite, got {value!r}.")
-    return result
->>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
 
 
 def _as_int(value: Any, name: str, *, minimum: int = 0) -> int:
@@ -298,14 +289,10 @@ def validate_recipe(recipe: dict[str, Any]) -> dict[str, Any]:
     target_pod = _as_int(raw_pod.get("target_pod", 90), "pod.target_pod", minimum=1)
     confidence_level = _as_int(raw_pod.get("confidence_level", 95), "pod.confidence_level", minimum=1)
     if confidence_level not in CONFIDENCE_LEVELS:
-<<<<<<< HEAD
         raise ValueError(
             f"'pod.confidence_level' must be one of {list(CONFIDENCE_LEVELS)} "
             f"(the levels every bootstrap computes), got {confidence_level}."
         )
-=======
-        raise ValueError(f"'pod.confidence_level' must be one of {CONFIDENCE_LEVELS}, got {confidence_level}.")
->>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
 
     normalized: dict[str, Any] = {
         "recipe_version": _as_int(recipe.get("recipe_version", RECIPE_VERSION), "recipe_version", minimum=1),
@@ -488,11 +475,7 @@ def recipe_to_script(source: str | Path | dict[str, Any]) -> str:
     recipe, base_dir = _resolve_source(source)
     data_cfg = recipe["data"]
     data_path = data_cfg["path"]
-<<<<<<< HEAD
     if base_dir is not None and not Path(data_path).is_absolute():
-=======
-    if not Path(data_path).is_absolute() and base_dir is not None:
->>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
         data_path = str(base_dir / data_path)
     diag_cfg = recipe["diagnostics"]
     model_cfg = recipe["model"]
@@ -512,7 +495,6 @@ def recipe_to_script(source: str | Path | dict[str, Any]) -> str:
     if is_1d:
         lines.append("from digiqual.pod import reliability_matrix")
     lines.append("")
-    body_start = len(lines)
 
     if "design" in recipe:
         design = recipe["design"]
@@ -607,16 +589,7 @@ def recipe_to_script(source: str | Path | dict[str, Any]) -> str:
             'if results.get("reliability_table"):',
             '    print(reliability_matrix(results["reliability_table"], as_text=True))',
         ])
-<<<<<<< HEAD
     lines.append('if __name__ == "__main__":')
     lines.extend(f"    {line}" if line else "" for line in body)
     lines.append("")
     return "\n".join(lines)
-=======
-    return "\n".join(
-        lines[:body_start]
-        + ["def main():"]
-        + [f"    {line}" if line else "" for line in lines[body_start:]]
-        + ["", "", 'if __name__ == "__main__":', "    main()", ""]
-    )
->>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73

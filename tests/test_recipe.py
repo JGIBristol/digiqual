@@ -7,7 +7,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from digiqual import SimulationStudy
 from digiqual.defaults import CONFIDENCE_LEVELS
 from digiqual.recipe import (
     RECIPE_VERSION,
@@ -186,7 +185,6 @@ def test_recipe_to_script_compiles_and_runs_end_to_end(tmp_path, monkeypatch):
     assert repr(str(csv_path)) in script
     assert repr(csv_path.name) in recipe_to_script(recipe)
 
-<<<<<<< HEAD
     # Imported (as spawned multiprocessing workers do), the script runs nothing
     code = compile(script, "generated_analysis.py", "exec")
     imported = {"__name__": "generated_analysis"}
@@ -200,30 +198,6 @@ def test_recipe_to_script_compiles_and_runs_end_to_end(tmp_path, monkeypatch):
     assert namespace["results"]["poi_cols"] == ["Length"]
     assert namespace["results"]["threshold"] == 10.0
     assert namespace["results"]["mean_model"].model_params_ == 1
-=======
-    # Importing the script must not start an analysis in a spawned worker.
-    namespace = {"__name__": "generated_analysis"}
-    exec(compile(script, "generated_analysis.py", "exec"), namespace)
-    assert "main" in namespace
-    assert "study" not in namespace
-
-    # Execute the generated script as an entry point non-interactively.
-    monkeypatch.setattr("matplotlib.pyplot.show", lambda *a, **kw: None)
-    results = []
-    original_pod = SimulationStudy.pod
-
-    def capture_pod(self, *args, **kwargs):
-        result = original_pod(self, *args, **kwargs)
-        results.append(result)
-        return result
-
-    monkeypatch.setattr(SimulationStudy, "pod", capture_pod)
-    namespace = {"__name__": "__main__"}
-    exec(compile(script, "generated_analysis.py", "exec"), namespace)
-    assert results[-1]["poi_cols"] == ["Length"]
-    assert results[-1]["threshold"] == 10.0
-    assert results[-1]["mean_model"].model_params_ == 1
->>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
 
 
 def test_recipe_to_script_resolves_relative_path_against_yaml_dir(tmp_path):

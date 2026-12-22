@@ -128,20 +128,6 @@ def test_recipe_matches_df_and_choice_from_model():
     assert choice_from_model("kriging", None) == "kriging"
     assert choice_from_model("polynomial", 3) == "poly-3"
     assert choice_from_model("polynomial", None) == "poly-auto"
-<<<<<<< HEAD
-
-
-def test_parse_choice_round_trips_recipe_model_choices():
-    from digiqual.gui.stage_model import _parse_choice
-    from digiqual.gui.state import choice_from_model
-
-    assert _parse_choice("poly-auto") == ("polynomial", None)
-    assert _parse_choice("poly-3") == ("polynomial", 3)
-    assert _parse_choice("kriging") == ("kriging", None)
-    assert _parse_choice("auto") == ("auto", None)
-    for override, degree in [("auto", None), ("kriging", None), ("polynomial", None), ("polynomial", 4)]:
-        assert _parse_choice(choice_from_model(override, degree)) == (override, degree)
-=======
     assert _parse_choice("poly-auto") == ("polynomial", None)
     study = SimpleNamespace(inputs=["Length", "Angle"], outcome="Signal")
     recipe = {
@@ -157,8 +143,22 @@ def test_parse_choice_round_trips_recipe_model_choices():
     choices = model_choices(SimpleNamespace(
         cv_winner_key=("Kriging", None),
         cv_scores_cache={("Polynomial", 1): 1.0, ("Kriging", None): 0.5},
+        models_cache={},
     ))
     assert "poly-auto" in choices and "auto" in choices and "kriging" in choices
+    assert choices["poly-auto"] == "Polynomial (cross-validation pick: degree 1)"
+
+
+def test_parse_choice_round_trips_recipe_model_choices():
+    from digiqual.gui.stage_model import _parse_choice
+    from digiqual.gui.state import choice_from_model
+
+    assert _parse_choice("poly-auto") == ("polynomial", None)
+    assert _parse_choice("poly-3") == ("polynomial", 3)
+    assert _parse_choice("kriging") == ("kriging", None)
+    assert _parse_choice("auto") == ("auto", None)
+    for override, degree in [("auto", None), ("kriging", None), ("polynomial", None), ("polynomial", 4)]:
+        assert _parse_choice(choice_from_model(override, degree)) == (override, degree)
 
 
 def test_importing_recipe_resets_and_versions_explorer_state():
@@ -207,7 +207,6 @@ def test_mismatched_recipe_restores_current_study_explorer_defaults():
     assert _initial_explorer_values(study, ranges, other_recipe) == (
         {"Length": 2.0, "Angle": 30.0}, 5.0
     )
->>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
 
 
 def test_recipe_matches_study_guards_mismatched_columns():

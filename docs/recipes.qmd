@@ -65,11 +65,9 @@ with open("my_analysis.py", "w", encoding="utf-8") as f:
     f.write(script)
 ```
 
-<<<<<<< HEAD
-When compiling from a YAML file, a relative `data.path` is resolved against the recipe's folder (as `run_recipe()` does), so the script finds the CSV wherever you run it from. The generated code runs under `if __name__ == "__main__":`, which parallel bootstrapping (`n_jobs` other than 1) needs on Windows and macOS, where worker processes re-import the script.
-=======
-For a YAML file, compilation resolves a relative data path against the recipe's directory and embeds the resulting absolute path in the script. Update that path when sharing the script with another machine. For an in-memory recipe dictionary, the data path is emitted as supplied.
->>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
+When compiling from a YAML file, a relative `data.path` is resolved against the recipe's folder (as `run_recipe()` does) and embedded in the script, so the script finds the CSV wherever you run it from. Update that path when sharing the script with another machine. For an in-memory recipe dictionary, the data path is emitted as supplied.
+
+The generated code runs under `if __name__ == "__main__":`, which parallel bootstrapping (`n_jobs` other than 1) needs on Windows and macOS, where worker processes re-import the script.
 
 ## Batch Runs and Parameter Sweeps
 

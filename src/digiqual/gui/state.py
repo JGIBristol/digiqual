@@ -214,11 +214,7 @@ def recipe_matches_study(recipe: dict | None, study) -> bool:
 def choice_from_model(override: str, degree: int | None) -> str:
     """Translate a recipe's ``model`` settings into a Model Diagnostics dropdown value."""
     if override == "polynomial":
-<<<<<<< HEAD
         return "poly-auto" if degree is None else f"poly-{degree}"
-=======
-        return f"poly-{degree}" if degree is not None else "poly-auto"
->>>>>>> 22e57d05c71f6a84e2a158491e120b9afe5e5d73
     if override == "kriging":
         return "kriging"
     return "auto"
