@@ -101,6 +101,13 @@ def register(input, output, session, state: AppState):
         pod_cfg = recipe["pod"]
         if pod_cfg["n_boot"] >= 10:
             ui.update_numeric("pod_n_boot", value=pod_cfg["n_boot"])
+        if pod_cfg["n_jobs"] not in (1, -1):
+            ui.notification_show(
+                f"Recipe requests n_jobs={pod_cfg['n_jobs']}, but the GUI supports only "
+                "serial or automatic parallel execution. Parallel compute will use "
+                "all CPU cores except two (at least one), not the recipe's worker limit.",
+                type="warning", duration=10,
+            )
         ui.update_checkbox("pod_parallel", value=pod_cfg["n_jobs"] != 1)
         ui.update_select("pod_target_val", selected=str(pod_cfg["target_pod"]))
         ui.update_select("pod_conf_val", selected=str(pod_cfg["confidence_level"]))
